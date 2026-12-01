@@ -8,12 +8,14 @@ All media is portrait 9:16 (1080 x 1920). Media fills edge to edge with cover, s
 |---|---|---|
 | ob1_pour.mp4 | Slow motion cold can being cracked open, fizz and ice, blue and red color grade | mp4, H.264, no audio, 5 to 8s seamless loop, under 6 MB |
 | ob3_crowd.mp4 | Friends laughing with cans at a rooftop party, street or concert, energetic and bright | mp4, H.264, no audio, 5 to 8s seamless loop, under 6 MB |
+| ob4_finale.mp4 | Last slide. Cans being poured or clinking with ice, bold blue and red, celebratory | mp4, H.264, no audio, 5 to 8s seamless loop, under 6 MB |
 
 ## Images (assets/images/onboarding/)
 | File | What to find | Spec |
 |---|---|---|
 | ob1_poster.jpg | First frame of ob1_pour.mp4. Shown while the video loads | jpg, 1080 x 1920 |
 | ob3_poster.jpg | First frame of ob3_crowd.mp4 | jpg, 1080 x 1920 |
-| ob4_cans.jpg | Hero lineup of cans (Classic, Zero Sugar, Wild Cherry) on a solid blue backdrop with ice | jpg, 1080 x 1920, under 500 KB |
+| ob4_poster.jpg | First frame of ob4_finale.mp4 | jpg, 1080 x 1920 |
+| ob4_cans.jpg | Slide 2 background behind BIG FIZZ ENERGY | jpg, 1080 x 1920, under 500 KB |
 
 Tip: the bottom 38% of each screen is covered by the white sheet, so keep the key subject in the top 60%.

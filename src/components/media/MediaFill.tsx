@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
 import { VideoView, useVideoPlayer, type VideoSource } from 'expo-video';
 import type { SlideMedia } from '../../content/onboarding';
+import { colors } from '../../theme/colors';
+import { MEDIA_SCRIM } from '../../theme/media';
 
 /** Edge to edge image. Always cover, never boxed. */
 export const ImageFill = memo(function ImageFill({ source }: { source: ImageSource }) {
@@ -38,14 +40,21 @@ export const VideoFill = memo(function VideoFill({ source, poster, playing }: Vi
   );
 });
 
-/** Picks the right fill for a slide's media. */
+/** Picks the right fill for a slide's media and dims it with a flat black scrim. */
 export const MediaFill = memo(function MediaFill({ media, playing }: { media: SlideMedia; playing: boolean }) {
-  switch (media.kind) {
-    case 'video':
-      return <VideoFill source={media.source} poster={media.poster} playing={playing} />;
-    case 'image':
-      return <ImageFill source={media.source} />;
-    default:
-      return null;
-  }
+  if (media.kind === 'none') return null;
+  return (
+    <>
+      {media.kind === 'video' ? (
+        <VideoFill source={media.source} poster={media.poster} playing={playing} />
+      ) : (
+        <ImageFill source={media.source} />
+      )}
+      <View pointerEvents="none" style={styles.scrim} />
+    </>
+  );
+});
+
+const styles = StyleSheet.create({
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: MEDIA_SCRIM },
 });

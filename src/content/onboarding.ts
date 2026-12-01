@@ -68,6 +68,10 @@ export const onboardingSlides: readonly OnboardingSlideData[] = [
     body: 'Classic, Zero Sugar, Wild Cherry and more. Let us get you in.',
     cta: "Let's go",
     ctaColor: 'red',
-    media: { kind: 'image', source: require('../../assets/images/onboarding/ob4_cans.jpg') },
+    media: {
+      kind: 'video',
+      source: require('../../assets/videos/onboarding/ob4_finale.mp4'),
+      poster: require('../../assets/images/onboarding/ob4_poster.jpg'),
+    },
   },
 ];
