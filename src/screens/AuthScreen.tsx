@@ -1,12 +1,14 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { onboardingSlides } from '../content/onboarding';
 import { useAppStore } from '../store/appStore';
+import { authExit } from '../store/transition';
+import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { MediaFill } from '../components/media/MediaFill';
 import { Logo } from '../components/ui/Logo';
 import { Field, type InputHandle } from '../components/ui/Field';
@@ -30,7 +32,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BG = onboardingSlides[onboardingSlides.length - 1].media;
 
 export const AuthScreen = memo(function AuthScreen() {
-  const { height } = useWindowDimensions();
+  const { kb, fullHeight } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const setStage = useAppStore((s) => s.setStage);
 
@@ -40,6 +42,7 @@ export const AuthScreen = memo(function AuthScreen() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
@@ -51,20 +54,29 @@ export const AuthScreen = memo(function AuthScreen() {
     rise.value = withDelay(AUTH_ENTER_DELAY, withSpring(1, CARD_SPRING));
   }, [rise]);
 
+  // The keyboard grows the card downward instead of lifting it, so it stays flush with the bottom edge.
+  const kbAnim = useSharedValue(0);
+  useEffect(() => {
+    kbAnim.value = withTiming(kb, { duration: 240, easing: Easing.out(Easing.cubic) });
+  }, [kb, kbAnim]);
+  const basePad = Math.max(insets.bottom, 16) + 16;
+
   const cardStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, rise.value * 6),
-    transform: [{ translateY: (1 - rise.value) * height * 0.7 }],
+    paddingBottom: basePad + kbAnim.value,
+    transform: [{ translateY: (1 - rise.value) * fullHeight * 0.7 }],
   }));
+  const logoStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, kbAnim.value / 60) }));
 
   const switchMode = useCallback((m: Mode) => {
-    if (loading) return;
+    if (loading || leaving) return;
     setMode(m);
     setErrors({});
     Haptics.selectionAsync().catch(() => {});
-  }, [loading]);
+  }, [loading, leaving]);
 
   const submit = useCallback(() => {
-    if (loading) return;
+    if (loading || leaving) return;
     const next: Errors = {};
     if (mode === 'signup' && name.trim().length < 2) next.name = 'Tell us what to call you.';
     if (!EMAIL.test(email.trim())) next.email = 'Enter a valid email address.';
@@ -78,28 +90,33 @@ export const AuthScreen = memo(function AuthScreen() {
     // No backend yet. Swap this timer for the sign in / sign up request, then go home on success.
     timer.current = setTimeout(() => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      // Spinner turns back into the arrow, which slides right and pulls the page off (see App.tsx).
+      setLoading(false);
+      setLeaving(true);
       setStage('home');
     }, VERIFY_MS);
-  }, [mode, name, email, password, loading, setStage]);
+  }, [mode, name, email, password, loading, leaving, setStage]);
 
   const isSignup = mode === 'signup';
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { height: fullHeight }]}>
       {/* Dark Pepsi pour sits behind everything. The extra scrim keeps the card the star. */}
       <View style={StyleSheet.absoluteFill}>
         <MediaFill media={BG} playing />
         <View pointerEvents="none" style={styles.dim} />
       </View>
 
-      <Reveal active delay={AUTH_ENTER_DELAY + 120} distance={-20} style={[styles.logo, { top: insets.top + 16 }]}>
-        <Logo size={56} />
-      </Reveal>
+      <Animated.View pointerEvents="none" style={[styles.logo, { top: insets.top + 16 }, logoStyle]}>
+        <Reveal active delay={AUTH_ENTER_DELAY + 120} distance={-20}>
+          <Logo size={56} />
+        </Reveal>
+      </Animated.View>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={styles.kav} pointerEvents="box-none">
+      <View style={styles.kav} pointerEvents="box-none">
         <Animated.View
-          layout={LinearTransition.springify().damping(18).stiffness(160)}
-          style={[styles.card, { paddingBottom: Math.max(insets.bottom, 16) + 16 }, cardStyle]}
+          layout={Platform.OS === 'web' ? undefined : LinearTransition.springify().damping(18).stiffness(160)}
+          style={[styles.card, { maxHeight: fullHeight - insets.top - 12 }, cardStyle]}
         >
             <View style={styles.stack}>
               <Reveal active delay={AUTH_ENTER_DELAY + 80} distance={20}>
@@ -166,6 +183,7 @@ export const AuthScreen = memo(function AuthScreen() {
                   label={loading ? 'Verifying' : isSignup ? 'Create account' : 'Sign in'}
                   color="black"
                   loading={loading}
+                  slide={authExit}
                   onPress={submit}
                 />
               </Reveal>
@@ -178,18 +196,19 @@ export const AuthScreen = memo(function AuthScreen() {
               </Animated.View>
             </View>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.black },
+  root: { width: '100%', backgroundColor: colors.black },
   dim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.45 },
   logo: { position: 'absolute', left: 24 },
   kav: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end' },
   card: {
     width: '100%',
+    overflow: 'hidden',
     backgroundColor: colors.white,
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,

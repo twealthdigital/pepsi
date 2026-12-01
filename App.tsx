@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useBootFonts } from './src/hooks/useBootFonts';
@@ -10,8 +10,9 @@ import { LoadingScreen } from './src/screens/LoadingScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { authExit } from './src/store/transition';
 
-const PUSH_MS = 560;
+const EXIT_MS = 780;
 
 export default function App() {
   const fontsReady = useBootFonts();
@@ -26,36 +27,42 @@ export default function App() {
     if (stage === 'loading') setOnboardingGone(false);
   }, [stage]);
 
-  // Home pushes in from the right and drags auth off to the left in lockstep.
-  const push = useSharedValue(0);
+  // The auth page is the bedspread. The button arrow grabs it, it stretches a little as it is
+  // pulled to the right, and home is already lying underneath.
   const [authGone, setAuthGone] = useState(false);
   useEffect(() => {
     if (stage === 'home') {
-      push.value = withTiming(1, { duration: PUSH_MS, easing: Easing.bezier(0.65, 0, 0.2, 1) }, (finished) => {
+      authExit.value = withTiming(1, { duration: EXIT_MS, easing: Easing.bezier(0.5, 0, 0.2, 1) }, (finished) => {
         if (finished) scheduleOnRN(setAuthGone, true);
       });
     } else {
-      push.value = 0;
+      authExit.value = 0;
       setAuthGone(false);
     }
-  }, [stage, push]);
+  }, [stage]);
 
-  const authStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -push.value * width }] }));
-  const homeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - push.value) * width }] }));
+  const authStyle = useAnimatedStyle(() => {
+    const p = authExit.value;
+    const pull = Math.sin(Math.PI * p);
+    return {
+      transform: [{ translateX: p * width }, { scaleX: 1 + 0.05 * pull }, { skewY: `${pull * 1.5}deg` }],
+    };
+  });
+  const homeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -(1 - authExit.value) * width * 0.2 }] }));
 
   if (!fontsReady) return null;
 
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      {(stage === 'auth' || (stage === 'home' && !authGone)) && (
-        <Animated.View style={[StyleSheet.absoluteFill, authStyle]}>
-          <AuthScreen />
-        </Animated.View>
-      )}
       {stage === 'home' && (
         <Animated.View style={[StyleSheet.absoluteFill, homeStyle]}>
           <HomeScreen />
+        </Animated.View>
+      )}
+      {(stage === 'auth' || (stage === 'home' && !authGone)) && (
+        <Animated.View style={[StyleSheet.absoluteFill, styles.pulled, authStyle]}>
+          <AuthScreen />
         </Animated.View>
       )}
       {/* Onboarding mounts under the loader so its videos are warm when the wipe ends. */}
@@ -66,3 +73,7 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  pulled: { transformOrigin: 'left center' },
+});
