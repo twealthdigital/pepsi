@@ -15,7 +15,7 @@ const TAGS = [
 
 /** Giant stacked words that slam in one by one. */
 export const KineticHeadline = memo(function KineticHeadline({ words, active, width }: Props) {
-  const fontSize = Math.min(80, width * 0.16);
+  const fontSize = Math.min(84, width * 0.18);
   return (
     <View style={styles.wrap}>
       {words.map((word, i) => {
@@ -42,6 +42,6 @@ export const KineticHeadline = memo(function KineticHeadline({ words, active, wi
 const styles = StyleSheet.create({
   wrap: { gap: 4, paddingHorizontal: 24 },
   line: { alignSelf: 'flex-start' },
-  tag: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: 18 },
+  tag: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20 },
   word: { fontFamily: fonts.display, includeFontPadding: false },
 });

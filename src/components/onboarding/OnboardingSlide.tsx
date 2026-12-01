@@ -87,7 +87,7 @@ export const OnboardingSlide = memo(function OnboardingSlide({
       )}
 
       {data.headline && (
-        <View style={[styles.headline, { top: insets.top + 150 }]}>
+        <View style={[styles.headline, { top: insets.top + Math.min(height * 0.22, 200) }]}>
           <KineticHeadline words={data.headline} active={active} width={width} />
         </View>
       )}
