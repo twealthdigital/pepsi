@@ -17,7 +17,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={stage === 'loading' ? 'light' : 'dark'} />
+      <StatusBar style={stage === 'loading' || stage === 'onboarding' ? 'light' : 'dark'} />
       {/* Onboarding mounts under the loader so its videos are warm when the wipe ends. */}
       {(stage === 'loading' || stage === 'onboarding') && <OnboardingScreen ready={stage === 'onboarding'} />}
       {stage === 'loading' && <LoadingScreen onDone={onLoaded} />}
