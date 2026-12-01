@@ -19,7 +19,7 @@ export const Field = memo(
     const [hidden, setHidden] = useState(true);
     const isSecret = !!secureToggle || !!secureTextEntry;
 
-    const border = error ? colors.red : focused ? colors.blue : 'transparent';
+    const border = error ? colors.red : focused ? colors.black : 'transparent';
 
     return (
       <View style={styles.wrap}>
@@ -30,7 +30,7 @@ export const Field = memo(
             {...rest}
             secureTextEntry={isSecret ? hidden : false}
             placeholderTextColor="#8A94AD"
-            selectionColor={colors.blue}
+            selectionColor={colors.black}
             onFocus={(e) => {
               setFocused(true);
               rest.onFocus?.(e);
@@ -72,6 +72,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   input: { flex: 1, height: '100%', fontFamily: fonts.body, fontSize: 16, color: colors.black, padding: 0 },
-  toggle: { fontFamily: fonts.bodyStrong, fontSize: 11, letterSpacing: 1.4, color: colors.blue },
+  toggle: { fontFamily: fonts.bodyStrong, fontSize: 11, letterSpacing: 1.4, color: colors.black },
   error: { fontFamily: fonts.body, fontSize: 12, color: colors.red },
 });

@@ -13,7 +13,7 @@ type Props<T extends string> = {
 
 const PAD = 4;
 
-/** Two way switch with a sliding blue pill. */
+/** Two way switch with a sliding ink pill. */
 function SegmentedToggleInner<T extends string>({ options, value, onChange }: Props<T>) {
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
@@ -37,7 +37,7 @@ function SegmentedToggleInner<T extends string>({ options, value, onChange }: Pr
           accessibilityRole="tab"
           accessibilityState={{ selected: o.value === value }}
         >
-          <Text style={[styles.text, { color: o.value === value ? colors.white : colors.blue }]}>{o.label}</Text>
+          <Text style={[styles.text, { color: o.value === value ? colors.white : colors.black }]}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -48,7 +48,7 @@ export const SegmentedToggle = memo(SegmentedToggleInner) as typeof SegmentedTog
 
 const styles = StyleSheet.create({
   track: { height: 48, borderRadius: 24, backgroundColor: colors.ice, padding: PAD, flexDirection: 'row' },
-  pill: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: 20, backgroundColor: colors.blue },
+  pill: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: 20, backgroundColor: colors.black },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: fonts.display, fontSize: 14, includeFontPadding: false },
 });

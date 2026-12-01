@@ -106,7 +106,7 @@ export const AuthScreen = memo(function AuthScreen() {
               <Text style={styles.body}>
                 You are in. The app home lands in the next drop, so this is a placeholder for now.
               </Text>
-              <PillButton label="Replay intro" color="blue" onPress={replay} />
+              <PillButton label="Replay intro" color="black" onPress={replay} />
             </Animated.View>
           ) : (
             <View style={styles.stack}>
@@ -170,7 +170,7 @@ export const AuthScreen = memo(function AuthScreen() {
               </Reveal>
 
               <Reveal active delay={AUTH_ENTER_DELAY + 260} distance={30}>
-                <PillButton label={isSignup ? 'Create account' : 'Sign in'} color="red" onPress={submit} />
+                <PillButton label={isSignup ? 'Create account' : 'Sign in'} color="black" onPress={submit} />
               </Reveal>
 
               <Animated.View entering={FadeIn.delay(AUTH_ENTER_DELAY + 400)} style={styles.footer}>
@@ -189,7 +189,7 @@ export const AuthScreen = memo(function AuthScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.black },
-  dim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.3 },
+  dim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.45 },
   logo: { position: 'absolute', left: 24 },
   kav: { flex: 1, justifyContent: 'flex-end' },
   card: {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   },
   stack: { gap: 16 },
   fields: { gap: 14 },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, color: colors.blue, includeFontPadding: false },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, color: colors.black, includeFontPadding: false },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.black, marginTop: 6 },
   footer: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   footerText: { fontFamily: fonts.body, fontSize: 14, color: colors.black },
