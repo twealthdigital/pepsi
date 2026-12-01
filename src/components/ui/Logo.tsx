@@ -1,7 +1,6 @@
 import { memo } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Image } from 'expo-image';
 import { colors } from '../../theme/colors';
-import { fonts } from '../../theme/typography';
 import { PEPSI_LOGO_PATHS, PEPSI_LOGO_VIEWBOX } from './pepsiLogoPaths';
 
 export type LogoVariant =
@@ -28,7 +27,7 @@ type Props = {
 };
 
 // react-native-svg is a native module. If it is not installed or not in the running build yet,
-// fall back to the text wordmark instead of crashing the whole app.
+// fall back to the bitmap logo instead of crashing the whole app.
 type SvgLib = typeof import('react-native-svg');
 let svgLib: SvgLib | null = null;
 try {
@@ -58,11 +57,15 @@ export const Logo = memo(function Logo({
         ? { ...OFFICIAL, ring: colors.white, text: colors.white, disc: 'none' }
         : OFFICIAL;
 
+  // Same official logo as a bitmap, so the real logo shows even before the SVG module is installed.
   if (!svgLib) {
     return (
-      <Text style={[styles.fallback, { color: ringColor ?? textColor ?? (variant === 'mono' ? color : colors.blue), fontSize: size * 0.4 }]}>
-        PEPSI
-      </Text>
+      <Image
+        source={require('../../../assets/images/pepsi_logo.png')}
+        style={{ width: size, height: size }}
+        contentFit="contain"
+        accessibilityLabel="Pepsi"
+      />
     );
   }
   const { default: Svg, Circle, Path } = svgLib;
@@ -76,8 +79,4 @@ export const Logo = memo(function Logo({
       <Path d={PEPSI_LOGO_PATHS.letters} fill={textColor ?? base.text} fillRule="evenodd" />
     </Svg>
   );
-});
-
-const styles = StyleSheet.create({
-  fallback: { fontFamily: fonts.display, letterSpacing: 1, includeFontPadding: false },
 });

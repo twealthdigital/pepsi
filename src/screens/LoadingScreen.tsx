@@ -14,11 +14,11 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { easings } from '../theme/motion';
-import { BRAND_LETTERS, BUBBLES, TAGLINE, TIMELINE } from '../content/loading';
+import { BUBBLES, TAGLINE, TIMELINE } from '../content/loading';
 import { Disc } from '../components/loading/Disc';
 import { InkDisc } from '../components/loading/InkDisc';
 import { Bubble } from '../components/loading/Bubble';
-import { DropLetter } from '../components/loading/DropLetter';
+import { DropLogo } from '../components/loading/DropLogo';
 
 const DOT = 22;
 const START_SCALE = 0.0001;
@@ -33,7 +33,7 @@ export const LoadingScreen = memo(function LoadingScreen({ onDone }: Props) {
   const { width, height } = useWindowDimensions();
   const size = useMemo(() => Math.ceil(Math.hypot(width, height)) + 4, [width, height]);
   const dotScale = DOT / size;
-  const letterSize = Math.min(78, width * 0.17);
+  const logoSize = Math.min(220, width * 0.52);
 
   const ink = useSharedValue(START_SCALE);
   const red = useSharedValue(START_SCALE);
@@ -55,7 +55,7 @@ export const LoadingScreen = memo(function LoadingScreen({ onDone }: Props) {
     );
 
     const ticks = [
-      ...BRAND_LETTERS.map((_, i) => TIMELINE.letters + i * TIMELINE.letterStagger + 330),
+      TIMELINE.letters + 330,
       TIMELINE.redWipe + 200,
     ].map((t, i, all) =>
       setTimeout(
@@ -80,17 +80,7 @@ export const LoadingScreen = memo(function LoadingScreen({ onDone }: Props) {
       ))}
 
       <View style={styles.center} pointerEvents="none">
-        <View style={styles.letters}>
-          {BRAND_LETTERS.map((c, i) => (
-            <DropLetter
-              key={i}
-              char={c}
-              fontSize={letterSize}
-              travel={height * 0.7}
-              delay={TIMELINE.letters + i * TIMELINE.letterStagger}
-            />
-          ))}
-        </View>
+        <DropLogo size={logoSize} travel={height * 0.7} delay={TIMELINE.letters} />
         <Animated.Text style={[styles.tagline, tagStyle]}>{TAGLINE}</Animated.Text>
       </View>
 
@@ -103,7 +93,6 @@ export const LoadingScreen = memo(function LoadingScreen({ onDone }: Props) {
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, backgroundColor: colors.white, overflow: 'hidden' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  letters: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
   tagline: {
     marginTop: 18,
     color: colors.white,

@@ -1,4 +1,3 @@
-export const BRAND_LETTERS = ['P', 'E', 'P', 'S', 'I'] as const;
 export const TAGLINE = 'POP THE DAY OPEN';
 
 export type BubbleSpec = {
