@@ -1,6 +1,7 @@
 import { memo } from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { StyleSheet, Text } from 'react-native';
 import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/typography';
 import { PEPSI_LOGO_PATHS, PEPSI_LOGO_VIEWBOX } from './pepsiLogoPaths';
 
 export type LogoVariant =
@@ -26,6 +27,17 @@ type Props = {
   discColor?: string;
 };
 
+// react-native-svg is a native module. If it is not installed or not in the running build yet,
+// fall back to the text wordmark instead of crashing the whole app.
+type SvgLib = typeof import('react-native-svg');
+let svgLib: SvgLib | null = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  svgLib = require('react-native-svg') as SvgLib;
+} catch {
+  svgLib = null;
+}
+
 const OFFICIAL = { ring: colors.black, text: colors.black, top: '#FF1400', bottom: '#0E0E8F', disc: colors.white };
 
 /** Official Pepsi globe as vector paths. Every part can be recolored. */
@@ -46,6 +58,15 @@ export const Logo = memo(function Logo({
         ? { ...OFFICIAL, ring: colors.white, text: colors.white, disc: 'none' }
         : OFFICIAL;
 
+  if (!svgLib) {
+    return (
+      <Text style={[styles.fallback, { color: ringColor ?? textColor ?? (variant === 'mono' ? color : colors.blue), fontSize: size * 0.4 }]}>
+        PEPSI
+      </Text>
+    );
+  }
+  const { default: Svg, Circle, Path } = svgLib;
+
   return (
     <Svg width={size} height={size} viewBox={PEPSI_LOGO_VIEWBOX} accessibilityLabel="Pepsi" accessibilityRole="image">
       <Circle cx={50} cy={50} r={49} fill={discColor ?? base.disc} />
@@ -55,4 +76,8 @@ export const Logo = memo(function Logo({
       <Path d={PEPSI_LOGO_PATHS.letters} fill={textColor ?? base.text} fillRule="evenodd" />
     </Svg>
   );
+});
+
+const styles = StyleSheet.create({
+  fallback: { fontFamily: fonts.display, letterSpacing: 1, includeFontPadding: false },
 });
