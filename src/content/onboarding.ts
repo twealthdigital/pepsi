@@ -45,7 +45,7 @@ export const onboardingSlides: readonly OnboardingSlideData[] = [
     cta: 'Next',
     ctaColor: 'red',
     background: 'blue',
-    media: { kind: 'none' },
+    media: { kind: 'image', source: require('../../assets/images/onboarding/ob4_cans.jpg') },
     headline: ['BIG', 'FIZZ', 'ENERGY'],
   },
   {

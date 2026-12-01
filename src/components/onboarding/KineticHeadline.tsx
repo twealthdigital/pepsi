@@ -8,14 +8,14 @@ type Props = { words: readonly string[]; active: boolean; width: number };
 
 // Per word treatment: solid tag colors only.
 const TAGS = [
-  { bg: undefined, rotate: '0deg' },
+  { bg: colors.black, rotate: '0deg' },
   { bg: colors.red, rotate: '-4deg' },
   { bg: colors.white, rotate: '2deg', fg: colors.blue },
 ] as const;
 
 /** Giant stacked words that slam in one by one. */
 export const KineticHeadline = memo(function KineticHeadline({ words, active, width }: Props) {
-  const fontSize = Math.min(92, width * 0.2);
+  const fontSize = Math.min(80, width * 0.16);
   return (
     <View style={styles.wrap}>
       {words.map((word, i) => {
