@@ -97,9 +97,7 @@ export const OnboardingScreen = memo(function OnboardingScreen({ ready }: Props)
       </Animated.ScrollView>
 
       <View style={[styles.header, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <View style={styles.logoChip}>
-          <Logo color="blue" size={16} />
-        </View>
+        <Logo size={44} />
         <Animated.View style={skipStyle}>
           <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel="Skip onboarding" style={styles.skip}>
             <Text style={styles.skipText}>SKIP</Text>
@@ -120,7 +118,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  logoChip: { backgroundColor: colors.white, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
   skip: { backgroundColor: colors.black, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999 },
   skipText: { color: colors.white, fontFamily: fonts.bodyStrong, fontSize: 12, letterSpacing: 1.6 },
 });
