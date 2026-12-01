@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { colors, type ColorName } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
@@ -11,6 +11,8 @@ type Props = {
   color?: ColorName;
   textColor?: ColorName;
   arrow?: boolean;
+  /** Swaps the arrow for a spinner and ignores presses. */
+  loading?: boolean;
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -22,6 +24,7 @@ export const PillButton = memo(function PillButton({
   color = 'red',
   textColor = 'white',
   arrow = true,
+  loading = false,
 }: Props) {
   const s = useSharedValue(1);
   const style = useAnimatedStyle(() => ({
@@ -32,7 +35,8 @@ export const PillButton = memo(function PillButton({
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
+      onPress={loading ? undefined : onPress}
+      disabled={loading}
       onPressIn={() => {
         s.value = withSpring(0.92, springs.press);
       }}
@@ -42,9 +46,13 @@ export const PillButton = memo(function PillButton({
       style={[styles.button, { backgroundColor: colors[color] }, style]}
     >
       <Text style={[styles.label, { color: colors[textColor] }]}>{label}</Text>
-      {arrow && (
+      {(arrow || loading) && (
         <View style={[styles.arrow, { backgroundColor: colors[textColor] }]}>
-          <Text style={[styles.arrowGlyph, { color: colors[color] }]}>→</Text>
+          {loading ? (
+            <ActivityIndicator size="small" color={colors[color]} />
+          ) : (
+            <Text style={[styles.arrowGlyph, { color: colors[color] }]}>→</Text>
+          )}
         </View>
       )}
     </AnimatedPressable>

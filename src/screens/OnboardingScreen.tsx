@@ -8,7 +8,6 @@ import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -27,15 +26,13 @@ const LAST = onboardingSlides.length - 1;
 type Props = {
   /** False while the loading screen is on top. Keeps videos warm but holds entrances. */
   ready: boolean;
-  /** True once the person heads to auth. The sheet lifts away, then the screen fades out. */
+  /** True once the person heads to auth. The screen fades out. */
   leaving?: boolean;
   /** Called when the exit has fully finished and this screen can unmount. */
   onLeft?: () => void;
 };
 
-const LIFT_MS = 480;
-const FADE_DELAY = 360;
-const FADE_MS = 420;
+const FADE_MS = 320;
 
 export const OnboardingScreen = memo(function OnboardingScreen({ ready, leaving = false, onLeft }: Props) {
   const { width, height } = useWindowDimensions();
@@ -45,7 +42,6 @@ export const OnboardingScreen = memo(function OnboardingScreen({ ready, leaving 
   const setStage = useAppStore((s) => s.setStage);
 
   const scrollX = useSharedValue(0);
-  const leave = useSharedValue(0);
   const fade = useSharedValue(0);
   const scrollRef = useRef<Animated.ScrollView>(null);
 
@@ -67,17 +63,12 @@ export const OnboardingScreen = memo(function OnboardingScreen({ ready, leaving 
 
   useEffect(() => {
     if (!leaving) return;
-    leave.value = withTiming(1, { duration: LIFT_MS, easing: Easing.bezier(0.5, 0, 0.1, 1) });
-    fade.value = withDelay(
-      FADE_DELAY,
-      withTiming(1, { duration: FADE_MS, easing: Easing.out(Easing.quad) }, (finished) => {
-        if (finished && onLeft) scheduleOnRN(onLeft);
-      }),
-    );
-  }, [leaving, leave, fade, onLeft]);
+    fade.value = withTiming(1, { duration: FADE_MS, easing: Easing.out(Easing.quad) }, (finished) => {
+      if (finished && onLeft) scheduleOnRN(onLeft);
+    });
+  }, [leaving, fade, onLeft]);
 
   const rootStyle = useAnimatedStyle(() => ({ opacity: 1 - fade.value }));
-  const headerStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, leave.value * 3) }));
 
   const onNext = useCallback(
     (i: number) => {
@@ -119,12 +110,11 @@ export const OnboardingScreen = memo(function OnboardingScreen({ ready, leaving 
             active={ready && i === activeIndex}
             mounted={Math.abs(i - activeIndex) <= 1}
             onNext={onNext}
-            leave={leave}
           />
         ))}
       </Animated.ScrollView>
 
-      <Animated.View style={[styles.header, { top: insets.top + 12 }, headerStyle]} pointerEvents="box-none">
+      <Animated.View style={[styles.header, { top: insets.top + 12 }]} pointerEvents="box-none">
         <Logo size={44} />
         <Animated.View style={skipStyle}>
           <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel="Skip onboarding" style={styles.skip}>

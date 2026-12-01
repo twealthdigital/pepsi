@@ -32,8 +32,6 @@ type Props = {
   /** Close enough to the viewport to hold heavy media. */
   mounted: boolean;
   onNext: (index: number) => void;
-  /** 0..1. Lifts the white sheet up and off the screen to reveal the media. */
-  leave: SharedValue<number>;
 };
 
 const MEDIA_BLEED = 0.15; // extra width each side so parallax never shows an edge
@@ -50,7 +48,6 @@ export const OnboardingSlide = memo(function OnboardingSlide({
   active,
   mounted,
   onNext,
-  leave,
 }: Props) {
   const insets = useSafeAreaInsets();
   const hasMedia = data.media.kind !== 'none';
@@ -91,7 +88,6 @@ export const OnboardingSlide = memo(function OnboardingSlide({
             'clamp',
           ),
         },
-        { translateY: -leave.value * (height + 40) },
       ],
     };
   });
