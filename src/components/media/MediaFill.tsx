@@ -32,6 +32,9 @@ export const VideoFill = memo(function VideoFill({ source, poster, playing }: Vi
         player={player}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
+        // textureView respects clipping, transforms and opacity. The default SurfaceView on
+        // Android draws outside the slide's bounds, which leaked the previous slide's edge.
+        surfaceType="textureView"
         nativeControls={false}
         onFirstFrameRender={() => setRendered(true)}
       />

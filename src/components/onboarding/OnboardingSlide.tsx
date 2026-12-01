@@ -60,8 +60,17 @@ export const OnboardingSlide = memo(function OnboardingSlide({
   const mediaStyle = useAnimatedStyle(() => {
     const delta = scrollX.value - index * width;
     return {
+      // Hide media entirely once this page is fully off screen so no neighbour edge can show through.
+      opacity: Math.abs(delta) >= width ? 0 : 1,
       transform: [
-        { translateX: interpolate(delta, [-width, 0, width], [-width * MEDIA_SHIFT, 0, width * MEDIA_SHIFT]) },
+        {
+          translateX: interpolate(
+            delta,
+            [-width, 0, width],
+            [-width * MEDIA_SHIFT, 0, width * MEDIA_SHIFT],
+            'clamp',
+          ),
+        },
         { scale: interpolate(zoom.value, [0, 1], [1.14, 1]) },
       ],
     };
@@ -70,7 +79,16 @@ export const OnboardingSlide = memo(function OnboardingSlide({
   const sheetStyle = useAnimatedStyle(() => {
     const delta = scrollX.value - index * width;
     return {
-      transform: [{ translateX: interpolate(delta, [-width, 0, width], [width * SHEET_SHIFT, 0, -width * SHEET_SHIFT]) }],
+      transform: [
+        {
+          translateX: interpolate(
+            delta,
+            [-width, 0, width],
+            [width * SHEET_SHIFT, 0, -width * SHEET_SHIFT],
+            'clamp',
+          ),
+        },
+      ],
     };
   });
 
@@ -112,7 +130,7 @@ export const OnboardingSlide = memo(function OnboardingSlide({
 });
 
 const styles = StyleSheet.create({
-  page: { overflow: 'hidden' },
+  page: { overflow: 'hidden', backgroundColor: colors.white },
   media: { position: 'absolute', top: 0, bottom: 0 },
   headline: { position: 'absolute', left: 0, right: 0 },
   sheet: {
