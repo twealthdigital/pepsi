@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { colors } from '../../theme/colors';
@@ -10,14 +10,17 @@ import { Icon } from '../ui/Icon';
 type Props = { name: string; onBell?: () => void; onAvatar?: () => void };
 
 export const HEADER_ROW = 56;
+// Web has no real safe area, so phone-sized web views and device frames get a floor that clears the camera cutout.
+const WEB_TOP_FLOOR = 56;
 
 /** Top of home: logo and greeting on the left, bell and avatar on the right. Sits on the backdrop, no bar. */
 export const HomeHeader = memo(function HomeHeader({ name, onBell, onAvatar }: Props) {
   const insets = useSafeAreaInsets();
+  const top = Math.max(insets.top, Platform.OS === 'web' ? WEB_TOP_FLOOR : 0) + 10;
   const first = name.trim().split(/\s+/)[0] || 'Friend';
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 12 }]}>
+    <View style={[styles.root, { paddingTop: top }]}>
       <View style={styles.left}>
         <Logo size={44} />
         <View>

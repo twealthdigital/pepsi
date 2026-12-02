@@ -45,12 +45,6 @@ export const HomeScreen = memo(function HomeScreen() {
           contentContainerStyle={[styles.content, { paddingBottom: bottomRoom }]}
           showsVerticalScrollIndicator={false}
         >
-          {tab === 'home' && (
-            <>
-              <Text style={styles.title}>Welcome home</Text>
-              <Text style={styles.body}>Your Pepsi space is getting ready. More lands here soon.</Text>
-            </>
-          )}
           {tab === 'profile' && (
             <>
               <Text style={styles.title}>{user?.name ?? 'Profile'}</Text>
