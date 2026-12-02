@@ -7,6 +7,7 @@ import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { onboardingSlides } from '../content/onboarding';
 import { useAppStore } from '../store/appStore';
+import { nameFromEmail, useAuthStore } from '../store/authStore';
 import { authExit } from '../store/transition';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { MediaFill } from '../components/media/MediaFill';
@@ -35,6 +36,7 @@ export const AuthScreen = memo(function AuthScreen() {
   const { kb, fullHeight } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const setStage = useAppStore((s) => s.setStage);
+  const signIn = useAuthStore((s) => s.signIn);
 
   const [mode, setMode] = useState<Mode>('signin');
   const [name, setName] = useState('');
@@ -75,6 +77,8 @@ export const AuthScreen = memo(function AuthScreen() {
     Haptics.selectionAsync().catch(() => {});
   }, [loading, leaving]);
 
+  const isSignup = mode === 'signup';
+
   const submit = useCallback(() => {
     if (loading || leaving) return;
     const next: Errors = {};
@@ -93,11 +97,11 @@ export const AuthScreen = memo(function AuthScreen() {
       // Spinner turns back into the arrow, which slides right and pulls the page off (see App.tsx).
       setLoading(false);
       setLeaving(true);
+      // Saved on the device. The session stays until the person signs out.
+      signIn({ name: isSignup ? name.trim() : nameFromEmail(email.trim()), email: email.trim() });
       setStage('home');
     }, VERIFY_MS);
-  }, [mode, name, email, password, loading, leaving, setStage]);
-
-  const isSignup = mode === 'signup';
+  }, [mode, name, email, password, loading, leaving, setStage, signIn]);
 
   return (
     <View style={[styles.root, { height: fullHeight }]}>

@@ -19,11 +19,11 @@ Scan the QR with Expo Go (must support SDK 58).
 ```
 src/
   theme/       colors (50 white, 30 blue, 15 red, 5 black), fonts, springs
-  store/       appStore (stage router), onboardingStore (page index)
+  store/       appStore (stage router), authStore (saved session), onboardingStore (page index)
   content/     loading timeline + onboarding slides (all copy and media in one place)
   hooks/       useBootFonts, useReveal
   components/  ui, media, loading, onboarding (small, memoized, reusable)
-  screens/     LoadingScreen, OnboardingScreen, AuthScreen (placeholder)
+  screens/     LoadingScreen, OnboardingScreen, AuthScreen, HomeScreen (header + glass tab bar)
 ```
 
 ## Performance notes
@@ -33,5 +33,11 @@ src/
 - Fonts are imported per weight so only 3 files ship.
 - Retune the whole intro from `TIMELINE` in `src/content/loading.ts`.
 
+## Session
+The signed in user is saved on the device (`authStore`, AsyncStorage). Reloading or reopening the app opens straight on home. Only `signOut()` clears it. Only name and email are saved, never the password.
+
+## Home shell
+`HomeHeader` (logo, greeting, bell, avatar) on top, `GlassTabBar` floating below: a stand alone frosted glass bar using `expo-blur`. On Android the content behind the bar is wrapped in `BlurTargetView` so it can be blurred. Tabs are listed in `TABS` in `GlassTabBar.tsx`.
+
 ## Roadmap
-Loading, Onboarding (done) then Auth, Home. Stages live in `useAppStore`.
+Loading, Onboarding, Auth (done), Home shell (done), then the feed. Stages live in `useAppStore`.
