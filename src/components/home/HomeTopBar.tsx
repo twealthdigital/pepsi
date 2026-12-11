@@ -44,9 +44,9 @@ export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag }: Props) {
 
       <View style={styles.deliverRow}>
         <View style={styles.deliverCol}>
-          <Text style={styles.deliverLabel}>Deliver to</Text>
+          <Text style={styles.deliverLabel}>Bringing it to</Text>
           <View style={styles.addressRow}>
-            <Icon name="pin" size={16} color={colors.red} strokeWidth={2.2} />
+            <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
             <Text style={styles.address} numberOfLines={1}>
               {DELIVERY.address}
             </Text>
@@ -54,7 +54,7 @@ export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag }: Props) {
           </View>
         </View>
         <View style={styles.eta}>
-          <Icon name="clock" size={14} color={colors.red} strokeWidth={2.4} />
+          <Icon name="clock" size={14} color={colors.blue} strokeWidth={2.4} />
           <Text style={styles.etaText}>{DELIVERY.eta}</Text>
         </View>
       </View>
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     height: 32,
     paddingHorizontal: 12,
     borderRadius: 16,
-    backgroundColor: '#FDECEE',
+    backgroundColor: colors.ice,
   },
-  etaText: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.red },
+  etaText: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.blue },
 });

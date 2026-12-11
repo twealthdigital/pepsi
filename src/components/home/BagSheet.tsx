@@ -36,8 +36,8 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
 
           <View style={styles.header}>
             <View>
-              <Text style={styles.eyebrow}>CHILLED PICKUP</Text>
-              <Text style={styles.title}>Your Cold Bag</Text>
+              <Text style={styles.eyebrow}>YOUR ORDER</Text>
+              <Text style={styles.title}>Your Bag</Text>
             </View>
             <Pressable
               accessibilityRole="button"
@@ -54,20 +54,20 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
               <View style={styles.confirmedBadge}>
                 <Icon name="check" size={24} color={colors.white} strokeWidth={2.8} />
               </View>
-              <Text style={styles.confirmedTitle}>Order {lastOrderCode} Popped</Text>
+              <Text style={styles.confirmedTitle}>Order {lastOrderCode} is in</Text>
               <Text style={styles.confirmedBody}>
-                Your drinks are chilling at 2°C in the pickup cooler. Flash this code at any Pepsi Drop counter.
+                Your drinks are on ice and getting ready. Keep this code handy when they arrive.
               </Text>
               <View style={styles.doneBtnWrap}>
-                <PillButton label="Back to drops" color="blue" onPress={onClose} />
+                <PillButton label="Back to picks" color="blue" onPress={onClose} />
               </View>
             </View>
           ) : activeItems.length === 0 ? (
             <View style={styles.emptyBox}>
-              <Text style={styles.emptyTitle}>Nothing chilling yet</Text>
+              <Text style={styles.emptyTitle}>Your bag is empty</Text>
               <Text style={styles.emptyBody}>Tap the red + on any drink to load your bag.</Text>
               <View style={styles.doneBtnWrap}>
-                <PillButton label="Browse flavors" color="black" onPress={onClose} />
+                <PillButton label="Start picking" color="black" onPress={onClose} />
               </View>
             </View>
           ) : (
@@ -114,7 +114,7 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
 
               <View style={styles.footer}>
                 <View style={styles.totalRow}>
-                  <Text style={styles.totalLabel}>Chilled Subtotal</Text>
+                  <Text style={styles.totalLabel}>Subtotal</Text>
                   <Text style={styles.totalValue}>{formatNaira(subtotal)}</Text>
                 </View>
 
@@ -124,8 +124,8 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
                   </Pressable>
                   <View style={styles.checkoutWrap}>
                     <PillButton
-                      label="Pop Order"
-                      color="red"
+                      label="Place order"
+                      color="blue"
                       onPress={() => {
                         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                         placeOrder();

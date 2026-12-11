@@ -27,37 +27,37 @@ export type ColdDrink = {
 export const COLD_DRINKS: readonly ColdDrink[] = [
   {
     id: 'glass-original',
-    name: 'Original Glass',
+    name: 'The Classic',
     category: 'Glass',
     size: '35cl',
-    temp: 'Returnable',
+    temp: 'Bring it back',
     price: 600,
     tint: '#072A85',
     image: require('../../assets/images/onboarding/ob4_poster.jpg'),
   },
   {
     id: 'can-original',
-    name: 'Original Can',
+    name: 'Blue Can',
     category: 'Cans',
     size: '33cl',
-    temp: 'Ice cold',
+    temp: 'Served cold',
     price: 450,
     tint: '#0B3DB8',
     image: require('../../assets/images/onboarding/ob1_poster.jpg'),
   },
   {
     id: 'pet-original',
-    name: 'Original PET',
+    name: 'Big Sip',
     category: 'PET',
     size: '50cl',
-    temp: 'Ice cold',
+    temp: 'Served cold',
     price: 500,
     tint: '#0B3DB8',
     image: require('../../assets/images/onboarding/ob3_poster.jpg'),
   },
   {
     id: 'can-max',
-    name: 'Max Can',
+    name: 'Black Can Max',
     category: 'Cans',
     size: '33cl',
     temp: 'Zero sugar',
@@ -67,28 +67,28 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
   },
   {
     id: 'can-slim',
-    name: 'Slim Can',
+    name: 'Slim Fizz',
     category: 'Cans',
     size: '25cl',
-    temp: 'Ice cold',
+    temp: 'Served cold',
     price: 550,
     tint: '#E32934',
   },
   {
     id: 'pet-family',
-    name: 'Family PET',
+    name: 'Share Size',
     category: 'PET',
     size: '1.5L',
-    temp: 'Ice cold',
+    temp: 'Served cold',
     price: 1200,
     tint: '#0B3DB8',
   },
   {
     id: 'crate-glass',
-    name: 'Original Crate',
+    name: 'Party Crate',
     category: 'Crates',
     size: '24 × 35cl',
-    temp: 'Glass',
+    temp: 'Glass bottles',
     price: 8400,
     tint: '#072A85',
   },
@@ -111,18 +111,18 @@ export type HeroSlide = {
 export const HERO_SLIDES: readonly HeroSlide[] = [
   {
     id: 'moments',
-    tag: 'FREE DELIVERY',
-    title: 'Real good\nmoments',
-    cta: 'Order now',
+    tag: 'DELIVERED COLD',
+    title: 'Cold. Loud.\nYours.',
+    cta: 'Start here',
     category: 'All',
     media: { kind: 'none' },
     photoSlot: true,
   },
   {
     id: 'pour',
-    tag: 'ICE COLD',
-    title: 'Crack it\nopen',
-    cta: 'Grab a can',
+    tag: 'LISTEN CLOSELY',
+    title: 'Hear the\nfizz',
+    cta: 'See the cans',
     category: 'Cans',
     media: {
       kind: 'video',
@@ -132,9 +132,9 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
   },
   {
     id: 'ice',
-    tag: 'OVER ICE',
-    title: 'Pour the\nbold',
-    cta: 'Shop glass',
+    tag: 'ICE FIRST',
+    title: 'Ice first,\nthen bold',
+    cta: 'See the glass',
     category: 'Glass',
     media: { kind: 'image', source: require('../../assets/images/onboarding/ob4_poster.jpg') },
   },
@@ -148,10 +148,10 @@ export type Moment = {
 };
 
 export const MOMENTS: readonly Moment[] = [
-  { id: 'lagos', caption: 'Lagos state of mind' },
-  { id: 'fizzy', caption: 'Stay fizzy' },
-  { id: 'weekend', caption: 'Weekend energy' },
-  { id: 'crew', caption: 'Bring the crew' },
+  { id: 'lagos', caption: 'Rooftop o\'clock' },
+  { id: 'fizzy', caption: 'Sunday on repeat' },
+  { id: 'weekend', caption: 'Match day mood' },
+  { id: 'crew', caption: 'After party glow' },
 ];
 
 export type Promo = {
@@ -165,18 +165,18 @@ export type Promo = {
 
 export const PROMO_CRATES: Promo = {
   id: 'crates',
-  eyebrow: 'PARTY READY',
-  title: 'Stock up\nfor the weekend',
-  cta: 'Crates from ₦8,400',
+  eyebrow: 'GAME NIGHT SORTED',
+  title: 'Fill the cooler\nbefore they arrive',
+  cta: 'Crates start at ₦8,400',
   image: require('../../assets/images/onboarding/ob3_poster.jpg'),
   category: 'Crates',
 };
 
 export const PROMO_FAMILY: Promo = {
   id: 'family',
-  eyebrow: '1.5L AND 2L',
-  title: 'Family size',
-  cta: 'Shop big bottles',
+  eyebrow: 'SHARE THE FIZZ',
+  title: 'Big bottle energy',
+  cta: 'See the big ones',
   image: require('../../assets/images/onboarding/ob4_cans.jpg'),
   category: 'PET',
 };

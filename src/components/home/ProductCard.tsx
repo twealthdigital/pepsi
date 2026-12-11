@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.red,
+    backgroundColor: colors.blue,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepPlus: { backgroundColor: colors.red },
+  stepPlus: { backgroundColor: colors.blue },
   qty: {
     fontFamily: fonts.bodyStrong,
     fontSize: 13,

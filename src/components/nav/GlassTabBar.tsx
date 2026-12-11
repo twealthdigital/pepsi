@@ -22,7 +22,7 @@ export const TABS: readonly { key: TabKey; label: string; icon: IconName }[] = [
 const GLASS = {
   tint: 'rgba(255,255,255,0.74)',
   border: colors.line,
-  pill: 'rgba(227,41,52,0.10)',
+  pill: 'rgba(11,61,184,0.10)',
 } as const;
 
 export const TAB_BAR_HEIGHT = 68;
@@ -73,7 +73,7 @@ export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTar
             {innerW > 0 && <Animated.View pointerEvents="none" style={[styles.pill, { width: slot }, pillStyle]} />}
             {TABS.map((t) => {
               const on = t.key === active;
-              const tint = on ? colors.red : colors.slate;
+              const tint = on ? colors.blue : colors.slate;
               return (
                 <Pressable
                   key={t.key}

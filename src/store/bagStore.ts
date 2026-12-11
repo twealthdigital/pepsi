@@ -3,23 +3,19 @@ import { COLD_DRINKS } from '../content/home';
 
 type BagState = {
   items: Record<string, number>;
-  popsCount: number;
   lastOrderCode: string | null;
   addItem: (id: string) => void;
   removeItem: (id: string) => void;
   clearBag: () => void;
-  popBurst: () => void;
   placeOrder: () => void;
 };
 
 export const useBagStore = create<BagState>((set) => ({
   items: {},
-  popsCount: 0,
   lastOrderCode: null,
   addItem: (id) =>
     set((s) => ({
       items: { ...s.items, [id]: (s.items[id] ?? 0) + 1 },
-      popsCount: s.popsCount + 1,
       lastOrderCode: null,
     })),
   removeItem: (id) =>
@@ -33,7 +29,6 @@ export const useBagStore = create<BagState>((set) => ({
       return { items: { ...s.items, [id]: current - 1 } };
     }),
   clearBag: () => set({ items: {} }),
-  popBurst: () => set((s) => ({ popsCount: s.popsCount + 1 })),
   placeOrder: () =>
     set(() => {
       const code = `PEP-${Math.floor(1000 + Math.random() * 9000)}`;

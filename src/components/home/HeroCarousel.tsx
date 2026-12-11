@@ -44,6 +44,7 @@ export const HeroCarousel = memo(function HeroCarousel({ onCta }: Props) {
 
         <View style={styles.copy}>
           <View style={styles.tag}>
+            <View style={styles.tagDot} />
             <Text style={styles.tagText}>{slide.tag}</Text>
           </View>
           <Text style={styles.title}>{slide.title}</Text>
@@ -90,9 +91,12 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     backgroundColor: 'rgba(255,255,255,0.22)',
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  tagDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.red },
   tagText: { fontFamily: fonts.bodyStrong, fontSize: 10, letterSpacing: 1.2, color: colors.white },
   title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: colors.white, includeFontPadding: false },
   cta: {
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ctaText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: colors.red },
+  ctaText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: colors.blue },
   dots: { position: 'absolute', right: 16, bottom: 14, flexDirection: 'row', gap: 5, alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' },
   dotOn: { width: 18, backgroundColor: colors.white },

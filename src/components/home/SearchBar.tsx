@@ -13,7 +13,7 @@ export const SearchBar = memo(function SearchBar({ value, onChange }: Props) {
       <TextInput
         value={value}
         onChangeText={onChange}
-        placeholder="Search drinks"
+        placeholder="Find your fizz"
         placeholderTextColor={colors.slate}
         returnKeyType="search"
         style={styles.input}
