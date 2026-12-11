@@ -25,7 +25,7 @@ Blank slots show until these are added. Drop the file in, then set `image` (or `
 | Slot | Where | Spec |
 |---|---|---|
 | hero_person.jpg | `HERO_SLIDES[0].photo` | Added. Wide photo, subject on the right, fades under a blue shade on the left |
-| Product shots | `COLD_DRINKS` entries without `image` (Slim Can, Family PET, Original Crate) | Square, plain or soft background, jpg 800 x 800 |
+| Product shots | `COLD_DRINKS` entries without `image` | Added for can, 1.5L plastic, six pack, crate and glass bottle in `assets/images/products/` (square jpg, about 640 px) |
 
 ## Stories (assets/stories/)
 The "Vibes on tap" tiles open as stories. Text, order and button targets live in `MOMENTS` in `src/content/home.ts`.

@@ -34,7 +34,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
     temp: 'Bring it back',
     price: 600,
     tint: '#072A85',
-    image: require('../../assets/images/onboarding/ob4_poster.jpg'),
+    image: require('../../assets/images/products/product_bottle.jpg'),
   },
   {
     id: 'can-original',
@@ -74,6 +74,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
     temp: 'Served cold',
     price: 550,
     tint: '#E32934',
+    image: require('../../assets/images/products/product_can.jpg'),
   },
   {
     id: 'pet-family',
@@ -83,6 +84,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
     temp: 'Served cold',
     price: 1200,
     tint: '#0B3DB8',
+    image: require('../../assets/images/products/product_plastic.jpg'),
   },
   {
     id: 'pack-six',
@@ -92,6 +94,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
     temp: 'Cans',
     price: 2600,
     tint: '#0B3DB8',
+    image: require('../../assets/images/products/product_pack.jpg'),
   },
   {
     id: 'crate-glass',
@@ -101,6 +104,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
     temp: 'Glass bottles',
     price: 8400,
     tint: '#072A85',
+    image: require('../../assets/images/products/product_crate.jpg'),
   },
 ];
 
