@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon';
 
 type Props = { promo: PromoVideo; onPress: (category: DrinkCategory) => void };
 
-/** Same card style as PromoBanner, but as tall as the video itself so the whole clip shows, with a plain dark overlay. */
+/** Same card style as PromoBanner, but as tall as the video itself so the whole clip shows, with no overlay. */
 export const PromoVideoBanner = memo(function PromoVideoBanner({ promo, onPress }: Props) {
   return (
     <Pressable
@@ -18,7 +18,6 @@ export const PromoVideoBanner = memo(function PromoVideoBanner({ promo, onPress 
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.94 }]}
     >
       <VideoFill source={promo.source} poster={promo.poster} playing />
-      <View pointerEvents="none" style={styles.scrim} />
       <View pointerEvents="none" style={styles.copy}>
         <View style={styles.top}>
           <Text style={styles.eyebrow}>{promo.eyebrow}</Text>
@@ -35,7 +34,6 @@ export const PromoVideoBanner = memo(function PromoVideoBanner({ promo, onPress 
 
 const styles = StyleSheet.create({
   card: { width: '100%', maxWidth: 420, alignSelf: 'center', aspectRatio: 480 / 854, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.black },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.72 },
   copy: { ...StyleSheet.absoluteFill, padding: 18, justifyContent: 'space-between' },
   top: { gap: 4 },
   eyebrow: { fontFamily: fonts.bodyStrong, fontSize: 10, letterSpacing: 1.6, color: 'rgba(255,255,255,0.8)' },
