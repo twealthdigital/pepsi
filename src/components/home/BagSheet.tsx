@@ -1,15 +1,25 @@
-import { memo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
+import { easings } from '../../theme/motion';
 import { COLD_DRINKS, DELIVERY, formatNaira, type ColdDrink } from '../../content/home';
 import { getBagCount, getBagSubtotal, useBagStore } from '../../store/bagStore';
 import { Icon } from '../ui/Icon';
 
 type Props = { visible: boolean; onClose: () => void };
+
+type Line = { drink: ColdDrink; qty: number };
+/** What the bag looked like at the moment the order was placed, so it can slide away intact. */
+type Snap = { lines: Line[]; count: number; subtotal: number };
+
+const SLIDE_MS = 480;
+const SHEET_PAD = 20;
+const SHEET_MAX_W = 560;
 
 const Thumb = memo(function Thumb({ drink }: { drink: ColdDrink }) {
   return (
@@ -23,9 +33,32 @@ const Thumb = memo(function Thumb({ drink }: { drink: ColdDrink }) {
   );
 });
 
-/** Bottom sheet bag: items with photos, delivery details, a clear total and one big button. */
+const PaneHeader = memo(function PaneHeader({ title, count, onClose }: { title: string; count?: number; onClose: () => void }) {
+  return (
+    <View style={styles.header}>
+      <View>
+        <Text style={styles.title}>{title}</Text>
+        {!!count && count > 0 && (
+          <Text style={styles.count}>
+            {count} {count === 1 ? 'item' : 'items'}
+          </Text>
+        )}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close bag" hitSlop={8} onPress={onClose} style={styles.closeBtn}>
+        <Icon name="close" size={18} color={colors.black} strokeWidth={2.4} />
+      </Pressable>
+    </View>
+  );
+});
+
+/**
+ * Bottom sheet bag. The bag and the order confirmation sit side by side, and placing an order
+ * swipes the bag out to the left while the confirmation swipes in from the right. The sheet grows
+ * or shrinks to fit as it goes.
+ */
 export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
   const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
   const items = useBagStore((s) => s.items);
   const lastOrderCode = useBagStore((s) => s.lastOrderCode);
   const addItem = useBagStore((s) => s.addItem);
@@ -33,160 +66,205 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
   const clearBag = useBagStore((s) => s.clearBag);
   const placeOrder = useBagStore((s) => s.placeOrder);
 
-  const activeItems = COLD_DRINKS.filter((d) => (items[d.id] ?? 0) > 0);
-  const count = getBagCount(items);
-  const subtotal = getBagSubtotal(items);
+  const live: Snap = {
+    lines: COLD_DRINKS.filter((d) => (items[d.id] ?? 0) > 0).map((drink) => ({ drink, qty: items[drink.id] ?? 0 })),
+    count: getBagCount(items),
+    subtotal: getBagSubtotal(items),
+  };
+  const [snap, setSnap] = useState<Snap | null>(null);
+  const view = snap ?? live;
   const confirmed = !!lastOrderCode;
-  const empty = !confirmed && activeItems.length === 0;
+  const empty = view.lines.length === 0;
+
+  // 0 is the bag, 1 is the confirmation.
+  const page = useSharedValue(confirmed ? 1 : 0);
+  const stageW = useSharedValue(Math.min(winW, SHEET_MAX_W));
+  const bagH = useSharedValue(0);
+  const doneH = useSharedValue(0);
+  const confirmedRef = useRef(confirmed);
+  confirmedRef.current = confirmed;
+
+  // Opening or closing the sheet never animates the pages. Only placing an order does.
+  useEffect(() => {
+    page.value = confirmedRef.current ? 1 : 0;
+    if (!visible) setSnap(null);
+  }, [visible, page]);
+
+  useEffect(() => {
+    if (!confirmed) page.value = 0;
+    else if (visible) page.value = withTiming(1, { duration: SLIDE_MS, easing: easings.swell });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmed]);
+
+  const stageStyle = useAnimatedStyle(() => ({ height: bagH.value + (doneH.value - bagH.value) * page.value }));
+  const bagStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -page.value * stageW.value }] }));
+  const doneStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - page.value) * stageW.value }] }));
+
+  const listMax = Math.round(winH * 0.34);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close bag" />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) - 2 }]}>
           <View style={styles.handle} />
 
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>{confirmed ? 'Order placed' : 'Your bag'}</Text>
-              {!confirmed && count > 0 && (
-                <Text style={styles.count}>
-                  {count} {count === 1 ? 'item' : 'items'}
-                </Text>
-              )}
-            </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close bag" hitSlop={8} onPress={onClose} style={styles.closeBtn}>
-              <Icon name="close" size={18} color={colors.black} strokeWidth={2.4} />
-            </Pressable>
-          </View>
+          <Animated.View
+            style={[styles.stage, stageStyle]}
+            onLayout={(e) => {
+              stageW.value = e.nativeEvent.layout.width;
+            }}
+          >
+            <Animated.View
+              pointerEvents={confirmed ? 'none' : 'auto'}
+              style={[styles.pane, bagStyle]}
+              onLayout={(e) => {
+                bagH.value = e.nativeEvent.layout.height;
+              }}
+            >
+              <PaneHeader title="Your bag" count={view.count} onClose={onClose} />
 
-          {confirmed ? (
-            <View style={styles.center}>
-              <View style={styles.bigBadge}>
-                <Icon name="check" size={30} color={colors.white} strokeWidth={3} />
-              </View>
-              <Text style={styles.centerTitle}>Your drinks are on ice</Text>
-              <View style={styles.codeChip}>
-                <Text style={styles.codeLabel}>ORDER</Text>
-                <Text style={styles.code}>{lastOrderCode}</Text>
-              </View>
-              <Text style={styles.centerBody}>We are getting everything ready. Keep this code handy when it arrives.</Text>
-              <Pressable accessibilityRole="button" onPress={onClose} style={[styles.cta, styles.ctaSolo]}>
-                <Text style={styles.ctaLabel}>Done</Text>
-              </Pressable>
-            </View>
-          ) : empty ? (
-            <View style={styles.center}>
-              <View style={styles.emptyCircle}>
-                <Icon name="bag" size={30} color={colors.blue} strokeWidth={1.8} />
-              </View>
-              <Text style={styles.centerTitle}>Your bag is empty</Text>
-              <Text style={styles.centerBody}>Add something cold and it will show up here.</Text>
-              <Pressable accessibilityRole="button" onPress={onClose} style={[styles.cta, styles.ctaSolo]}>
-                <Text style={styles.ctaLabel}>Start picking</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <>
-              <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-                {activeItems.map((drink) => {
-                  const qty = items[drink.id] ?? 0;
-                  return (
-                    <View key={drink.id} style={styles.row}>
-                      <Thumb drink={drink} />
-                      <View style={styles.rowInfo}>
-                        <Text style={styles.rowName} numberOfLines={1}>
-                          {drink.name}
-                        </Text>
-                        <Text style={styles.rowSub} numberOfLines={1}>
-                          {drink.size} · {drink.temp}
-                        </Text>
-                        <Text style={styles.rowPrice}>{formatNaira(drink.price * qty)}</Text>
+              {empty ? (
+                <View style={styles.center}>
+                  <View style={styles.emptyCircle}>
+                    <Icon name="bag" size={30} color={colors.blue} strokeWidth={1.8} />
+                  </View>
+                  <Text style={styles.centerTitle}>Your bag is empty</Text>
+                  <Text style={styles.centerBody}>Add something cold and it will show up here.</Text>
+                  <Pressable accessibilityRole="button" onPress={onClose} style={[styles.cta, styles.ctaSolo]}>
+                    <Text style={styles.ctaLabel}>Start picking</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <>
+                  <ScrollView
+                    style={[styles.list, { maxHeight: listMax }]}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
+                  >
+                    {view.lines.map(({ drink, qty }) => (
+                      <View key={drink.id} style={styles.row}>
+                        <Thumb drink={drink} />
+                        <View style={styles.rowInfo}>
+                          <Text style={styles.rowName} numberOfLines={1}>
+                            {drink.name}
+                          </Text>
+                          <Text style={styles.rowSub} numberOfLines={1}>
+                            {drink.size} · {drink.temp}
+                          </Text>
+                          <Text style={styles.rowPrice}>{formatNaira(drink.price * qty)}</Text>
+                        </View>
+                        <View style={styles.stepper}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Remove one ${drink.name}`}
+                            hitSlop={6}
+                            onPress={() => {
+                              Haptics.selectionAsync().catch(() => {});
+                              removeItem(drink.id);
+                            }}
+                            style={styles.stepBtn}
+                          >
+                            <Icon name="minus" size={14} color={colors.black} strokeWidth={2.6} />
+                          </Pressable>
+                          <Text style={styles.qty}>{qty}</Text>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`Add one more ${drink.name}`}
+                            hitSlop={6}
+                            onPress={() => {
+                              Haptics.selectionAsync().catch(() => {});
+                              addItem(drink.id);
+                            }}
+                            style={[styles.stepBtn, styles.stepPlus]}
+                          >
+                            <Icon name="plus" size={14} color={colors.white} strokeWidth={2.6} />
+                          </Pressable>
+                        </View>
                       </View>
-                      <View style={styles.stepper}>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`Remove one ${drink.name}`}
-                          hitSlop={6}
-                          onPress={() => {
-                            Haptics.selectionAsync().catch(() => {});
-                            removeItem(drink.id);
-                          }}
-                          style={styles.stepBtn}
-                        >
-                          <Icon name="minus" size={14} color={colors.black} strokeWidth={2.6} />
-                        </Pressable>
-                        <Text style={styles.qty}>{qty}</Text>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`Add one more ${drink.name}`}
-                          hitSlop={6}
-                          onPress={() => {
-                            Haptics.selectionAsync().catch(() => {});
-                            addItem(drink.id);
-                          }}
-                          style={[styles.stepBtn, styles.stepPlus]}
-                        >
-                          <Icon name="plus" size={14} color={colors.white} strokeWidth={2.6} />
-                        </Pressable>
-                      </View>
+                    ))}
+                  </ScrollView>
+
+                  <View style={styles.deliver}>
+                    <View style={styles.deliverIcon}>
+                      <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
                     </View>
-                  );
-                })}
-              </ScrollView>
+                    <View style={styles.deliverText}>
+                      <Text style={styles.deliverLabel}>Bringing it to</Text>
+                      <Text style={styles.deliverAddress} numberOfLines={1}>
+                        {DELIVERY.address}
+                      </Text>
+                    </View>
+                    <View style={styles.eta}>
+                      <Icon name="clock" size={13} color={colors.blue} strokeWidth={2.4} />
+                      <Text style={styles.etaText}>{DELIVERY.eta}</Text>
+                    </View>
+                  </View>
 
-              <View style={styles.deliver}>
-                <View style={styles.deliverIcon}>
-                  <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
+                  <View style={styles.summary}>
+                    <View style={styles.sumRow}>
+                      <Text style={styles.sumLabel}>Subtotal</Text>
+                      <Text style={styles.sumValue}>{formatNaira(view.subtotal)}</Text>
+                    </View>
+                    <View style={styles.sumRow}>
+                      <Text style={styles.sumLabel}>Delivery</Text>
+                      <Text style={[styles.sumValue, styles.free]}>Free</Text>
+                    </View>
+                    <View style={styles.sumDivider} />
+                    <View style={styles.sumRow}>
+                      <Text style={styles.totalLabel}>Total</Text>
+                      <Text style={styles.totalValue}>{formatNaira(view.subtotal)}</Text>
+                    </View>
+                  </View>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Place order for ${formatNaira(view.subtotal)}`}
+                    onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+                      // Keep a copy of the bag so it slides away whole instead of emptying first.
+                      setSnap(live);
+                      placeOrder();
+                    }}
+                    style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+                  >
+                    <Text style={styles.ctaLabel}>Place order</Text>
+                    <View style={styles.ctaTotal}>
+                      <Text style={styles.ctaTotalText}>{formatNaira(view.subtotal)}</Text>
+                    </View>
+                  </Pressable>
+
+                  <Pressable accessibilityRole="button" onPress={clearBag} hitSlop={8} style={styles.clear}>
+                    <Text style={styles.clearText}>Clear bag</Text>
+                  </Pressable>
+                </>
+              )}
+            </Animated.View>
+
+            <Animated.View
+              pointerEvents={confirmed ? 'auto' : 'none'}
+              style={[styles.pane, doneStyle]}
+              onLayout={(e) => {
+                doneH.value = e.nativeEvent.layout.height;
+              }}
+            >
+              <PaneHeader title="Order placed" onClose={onClose} />
+              <View style={styles.center}>
+                <View style={styles.bigBadge}>
+                  <Icon name="check" size={30} color={colors.white} strokeWidth={3} />
                 </View>
-                <View style={styles.deliverText}>
-                  <Text style={styles.deliverLabel}>Bringing it to</Text>
-                  <Text style={styles.deliverAddress} numberOfLines={1}>
-                    {DELIVERY.address}
-                  </Text>
+                <Text style={styles.centerTitle}>Your drinks are on ice</Text>
+                <View style={styles.codeChip}>
+                  <Text style={styles.codeLabel}>ORDER</Text>
+                  <Text style={styles.code}>{lastOrderCode ?? ''}</Text>
                 </View>
-                <View style={styles.eta}>
-                  <Icon name="clock" size={13} color={colors.blue} strokeWidth={2.4} />
-                  <Text style={styles.etaText}>{DELIVERY.eta}</Text>
-                </View>
+                <Text style={styles.centerBody}>We are getting everything ready. Keep this code handy when it arrives.</Text>
+                <Pressable accessibilityRole="button" onPress={onClose} style={[styles.cta, styles.ctaSolo]}>
+                  <Text style={styles.ctaLabel}>Done</Text>
+                </Pressable>
               </View>
-
-              <View style={styles.summary}>
-                <View style={styles.sumRow}>
-                  <Text style={styles.sumLabel}>Subtotal</Text>
-                  <Text style={styles.sumValue}>{formatNaira(subtotal)}</Text>
-                </View>
-                <View style={styles.sumRow}>
-                  <Text style={styles.sumLabel}>Delivery</Text>
-                  <Text style={[styles.sumValue, styles.free]}>Free</Text>
-                </View>
-                <View style={styles.sumDivider} />
-                <View style={styles.sumRow}>
-                  <Text style={styles.totalLabel}>Total</Text>
-                  <Text style={styles.totalValue}>{formatNaira(subtotal)}</Text>
-                </View>
-              </View>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Place order for ${formatNaira(subtotal)}`}
-                onPress={() => {
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-                  placeOrder();
-                }}
-                style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
-              >
-                <Text style={styles.ctaLabel}>Place order</Text>
-                <View style={styles.ctaTotal}>
-                  <Text style={styles.ctaTotalText}>{formatNaira(subtotal)}</Text>
-                </View>
-              </Pressable>
-
-              <Pressable accessibilityRole="button" onPress={clearBag} hitSlop={8} style={styles.clear}>
-                <Text style={styles.clearText}>Clear bag</Text>
-              </Pressable>
-            </>
-          )}
+            </Animated.View>
+          </Animated.View>
         </View>
       </View>
     </Modal>
@@ -203,9 +281,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    paddingHorizontal: 20,
+    paddingHorizontal: SHEET_PAD,
     paddingTop: 10,
   },
+  stage: { marginHorizontal: -SHEET_PAD, overflow: 'hidden' },
+  pane: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: SHEET_PAD, paddingBottom: 14 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   title: { fontFamily: fonts.display, fontSize: 26, color: colors.black, includeFontPadding: false },
