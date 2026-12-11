@@ -6,6 +6,8 @@ export const colors = {
   blueDeep: '#072A85',
   red: '#E32934',
   black: '#0A0A10',
+  slate: '#6B7280',
+  line: '#E6EAF2',
 } as const;
 
 export type ColorName = keyof typeof colors;

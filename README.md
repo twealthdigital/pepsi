@@ -37,7 +37,13 @@ src/
 The signed in user is saved on the device (`authStore`, AsyncStorage). Reloading or reopening the app opens straight on home. Only `signOut()` clears it. Only name and email are saved, never the password.
 
 ## Home shell
-`HomeHeader` (logo, greeting, bell, avatar) on top, `GlassTabBar` floating below: a stand alone frosted glass bar using `expo-blur`. On Android the content behind the bar is wrapped in `BlurTargetView` so it can be blurred. Tabs are listed in `TABS` in `GlassTabBar.tsx`.
+White home screen modelled on a delivery app: logo and bag, delivery row with ETA, search, a hero carousel (video, image and a blank photo slot), category chips, product grid, moments row, crates and family banners. Naira prices via `formatNaira`.
+
+Safe area: the root pads the top inset (with a 16px floor on web), so nothing sits under the status bar or camera cutout. `GlassTabBar` floats above the bottom inset and the scroll content leaves room for it. The status bar turns dark on home (`App.tsx`).
+
+`GlassTabBar` is a light frosted bar built on `expo-blur`. On Android the content behind it is wrapped in `BlurTargetView`. Tabs live in `TABS` in `GlassTabBar.tsx`: Home, Browse, Orders, Account.
+
+All home copy, prices, slides and media live in `src/content/home.ts`. Anything without an `image` shows a blank `MediaPlaceholder`.
 
 ## Roadmap
-Loading, Onboarding, Auth (done), Home shell (done), then the feed. Stages live in `useAppStore`.
+Loading, Onboarding, Auth (done), Home screen (done), then product detail, checkout and orders. Stages live in `useAppStore`.

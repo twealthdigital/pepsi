@@ -19,3 +19,14 @@ All media is portrait 9:16 (1080 x 1920). Media fills edge to edge with cover, s
 | ob4_cans.jpg | Slide 2 background behind BIG FIZZ ENERGY | jpg, 1080 x 1920, under 500 KB |
 
 Tip: the bottom 38% of each screen is covered by the white sheet, so keep the key subject in the top 60%.
+
+## Home screen photos (assets/images/home/)
+Blank slots show until these are added. Drop the file in, then set `image` (or `photo`) with a `require()` in `src/content/home.ts`.
+| Slot | Where | Spec |
+|---|---|---|
+| hero_person.jpg | `HERO_SLIDES[0].photo` | Person with a Pepsi, subject on the right, jpg 800 x 800 |
+| moment_lagos.jpg | `MOMENTS[0].image` | Portrait lifestyle photo, jpg 600 x 760 |
+| moment_fizzy.jpg | `MOMENTS[1].image` | Portrait lifestyle photo, jpg 600 x 760 |
+| moment_weekend.jpg | `MOMENTS[2].image` | Portrait lifestyle photo, jpg 600 x 760 |
+| moment_crew.jpg | `MOMENTS[3].image` | Portrait lifestyle photo, jpg 600 x 760 |
+| Product shots | `COLD_DRINKS` entries without `image` (Slim Can, Family PET, Original Crate) | Square, plain or soft background, jpg 800 x 800 |

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
-import { COLD_DRINKS } from '../../content/home';
+import { COLD_DRINKS, formatNaira } from '../../content/home';
 import { getBagSubtotal, useBagStore } from '../../store/bagStore';
 import { Icon } from '../ui/Icon';
 import { PillButton } from '../ui/PillButton';
@@ -65,7 +65,7 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
           ) : activeItems.length === 0 ? (
             <View style={styles.emptyBox}>
               <Text style={styles.emptyTitle}>Nothing chilling yet</Text>
-              <Text style={styles.emptyBody}>Tap Grab a Cold Can on the hero banner or + on any flavor to load your bag.</Text>
+              <Text style={styles.emptyBody}>Tap the red + on any drink to load your bag.</Text>
               <View style={styles.doneBtnWrap}>
                 <PillButton label="Browse flavors" color="black" onPress={onClose} />
               </View>
@@ -81,7 +81,7 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
                       <View style={styles.rowInfo}>
                         <Text style={styles.rowTitle}>{drink.name}</Text>
                         <Text style={styles.rowSub}>
-                          {drink.temp} · {drink.size} · ${(drink.price * qty).toFixed(2)}
+                          {drink.temp} · {drink.size} · {formatNaira(drink.price * qty)}
                         </Text>
                       </View>
                       <View style={styles.stepper}>
@@ -115,7 +115,7 @@ export const BagSheet = memo(function BagSheet({ visible, onClose }: Props) {
               <View style={styles.footer}>
                 <View style={styles.totalRow}>
                   <Text style={styles.totalLabel}>Chilled Subtotal</Text>
-                  <Text style={styles.totalValue}>${subtotal.toFixed(2)}</Text>
+                  <Text style={styles.totalValue}>{formatNaira(subtotal)}</Text>
                 </View>
 
                 <View style={styles.actionRow}>

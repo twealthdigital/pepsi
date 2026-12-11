@@ -14,7 +14,13 @@ export type IconName =
   | 'bolt'
   | 'check'
   | 'close'
-  | 'chevronRight';
+  | 'chevronRight'
+  | 'chevronDown'
+  | 'pin'
+  | 'clock'
+  | 'grid'
+  | 'receipt'
+  | 'image';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -93,6 +99,43 @@ export const Icon = memo(function Icon({ name, size = 22, color = '#FFFFFF', str
         </>
       )}
       {name === 'chevronRight' && <Polyline points="9 18 15 12 9 6" />}
+      {name === 'chevronDown' && <Polyline points="6 9 12 15 18 9" />}
+      {name === 'pin' && (
+        <>
+          <Path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <Circle cx={12} cy={10} r={3} />
+        </>
+      )}
+      {name === 'clock' && (
+        <>
+          <Circle cx={12} cy={12} r={10} />
+          <Polyline points="12 6 12 12 16 14" />
+        </>
+      )}
+      {name === 'grid' && (
+        <>
+          <Rect x={3} y={3} width={7} height={7} rx={1} />
+          <Rect x={14} y={3} width={7} height={7} rx={1} />
+          <Rect x={14} y={14} width={7} height={7} rx={1} />
+          <Rect x={3} y={14} width={7} height={7} rx={1} />
+        </>
+      )}
+      {name === 'receipt' && (
+        <>
+          <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <Polyline points="14 2 14 8 20 8" />
+          <Path d="M16 13H8" />
+          <Path d="M16 17H8" />
+          <Path d="M10 9H8" />
+        </>
+      )}
+      {name === 'image' && (
+        <>
+          <Rect x={3} y={3} width={18} height={18} rx={2} />
+          <Circle cx={8.5} cy={8.5} r={1.5} />
+          <Polyline points="21 15 16 10 5 21" />
+        </>
+      )}
     </Svg>
   );
 });

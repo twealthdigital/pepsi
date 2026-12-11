@@ -9,20 +9,20 @@ import { fonts } from '../../theme/typography';
 import { springs } from '../../theme/motion';
 import { Icon, type IconName } from '../ui/Icon';
 
-export type TabKey = 'home' | 'explore' | 'rewards' | 'profile';
+export type TabKey = 'home' | 'browse' | 'orders' | 'account';
 
 export const TABS: readonly { key: TabKey; label: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', icon: 'home' },
-  { key: 'explore', label: 'Explore', icon: 'compass' },
-  { key: 'rewards', label: 'Rewards', icon: 'gift' },
-  { key: 'profile', label: 'Profile', icon: 'user' },
+  { key: 'browse', label: 'Browse', icon: 'grid' },
+  { key: 'orders', label: 'Orders', icon: 'receipt' },
+  { key: 'account', label: 'Account', icon: 'user' },
 ];
 
-// The one place in the app that uses alpha, because frosted glass needs it. Everything else stays solid.
+// Light frosted glass for the white home screen.
 const GLASS = {
-  tint: 'rgba(255,255,255,0.10)',
-  border: 'rgba(255,255,255,0.28)',
-  pill: 'rgba(255,255,255,0.22)',
+  tint: 'rgba(255,255,255,0.74)',
+  border: colors.line,
+  pill: 'rgba(227,41,52,0.10)',
 } as const;
 
 export const TAB_BAR_HEIGHT = 68;
@@ -36,7 +36,7 @@ type Props = {
   blurTarget?: RefObject<ComponentRef<typeof View> | null>;
 };
 
-/** Stand alone floating tab bar. Lifts off the bottom edge, frosted glass, sliding pill under the active tab. */
+/** Floating tab bar. Lifts off the bottom edge and clears the bottom safe area. */
 export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTarget }: Props) {
   const insets = useSafeAreaInsets();
   const [innerW, setInnerW] = useState(0);
@@ -46,7 +46,6 @@ export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTar
   const x = useSharedValue(0);
   const placed = useRef(false);
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-  // Jump into place on first measure, spring from then on.
   useEffect(() => {
     if (innerW === 0) return;
     const target = index * slot;
@@ -63,8 +62,8 @@ export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTar
       <View style={styles.shadow}>
         <View style={styles.glass}>
           <BlurView
-            intensity={Platform.OS === 'android' ? 60 : 45}
-            tint="dark"
+            intensity={Platform.OS === 'android' ? 60 : 50}
+            tint="light"
             blurMethod="dimezisBlurView"
             blurTarget={blurTarget}
             style={StyleSheet.absoluteFill}
@@ -74,6 +73,7 @@ export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTar
             {innerW > 0 && <Animated.View pointerEvents="none" style={[styles.pill, { width: slot }, pillStyle]} />}
             {TABS.map((t) => {
               const on = t.key === active;
+              const tint = on ? colors.red : colors.slate;
               return (
                 <Pressable
                   key={t.key}
@@ -87,8 +87,8 @@ export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTar
                     onChange(t.key);
                   }}
                 >
-                  <Icon name={t.icon} size={22} color={colors.white} strokeWidth={on ? 2.4 : 1.8} />
-                  <Text style={[styles.label, { opacity: on ? 1 : 0.65 }]}>{t.label}</Text>
+                  <Icon name={t.icon} size={22} color={tint} strokeWidth={on ? 2.3 : 1.8} />
+                  <Text style={[styles.label, { color: tint }]}>{t.label}</Text>
                 </Pressable>
               );
             })}
@@ -101,20 +101,19 @@ export const GlassTabBar = memo(function GlassTabBar({ active, onChange, blurTar
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 20, right: 20 },
-  // Shadow sits on its own layer because the glass layer clips its children.
   shadow: {
     borderRadius: TAB_BAR_HEIGHT / 2,
     shadowColor: colors.black,
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 12,
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
   },
   glass: {
     height: TAB_BAR_HEIGHT,
     borderRadius: TAB_BAR_HEIGHT / 2,
     overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: 1,
     borderColor: GLASS.border,
   },
   row: { flex: 1, flexDirection: 'row', padding: PAD },
@@ -127,5 +126,5 @@ const styles = StyleSheet.create({
     backgroundColor: GLASS.pill,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  label: { fontFamily: fonts.bodyStrong, fontSize: 10.5, letterSpacing: 0.3, color: colors.white, includeFontPadding: false },
+  label: { fontFamily: fonts.bodyStrong, fontSize: 10.5, letterSpacing: 0.3, includeFontPadding: false },
 });

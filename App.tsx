@@ -74,7 +74,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={stage === 'home' ? 'dark' : 'light'} />
       {stage === 'home' && (
         <Animated.View style={[StyleSheet.absoluteFill, homeStyle]}>
           <HomeScreen />
