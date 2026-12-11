@@ -25,8 +25,12 @@ Blank slots show until these are added. Drop the file in, then set `image` (or `
 | Slot | Where | Spec |
 |---|---|---|
 | hero_person.jpg | `HERO_SLIDES[0].photo` | Added. Wide photo, subject on the right, fades under a blue shade on the left |
-| moment_lagos.jpg | `MOMENTS[0].image` | Portrait lifestyle photo, jpg 600 x 760 |
-| moment_fizzy.jpg | `MOMENTS[1].image` | Portrait lifestyle photo, jpg 600 x 760 |
-| moment_weekend.jpg | `MOMENTS[2].image` | Portrait lifestyle photo, jpg 600 x 760 |
-| moment_crew.jpg | `MOMENTS[3].image` | Portrait lifestyle photo, jpg 600 x 760 |
 | Product shots | `COLD_DRINKS` entries without `image` (Slim Can, Family PET, Original Crate) | Square, plain or soft background, jpg 800 x 800 |
+
+## Stories (assets/stories/)
+The "Vibes on tap" tiles open as stories. Text, order and button targets live in `MOMENTS` in `src/content/home.ts`.
+| File | Used by | Spec |
+|---|---|---|
+| story_skate.jpg, story_sip.jpg | Image stories and their tiles | jpg, 720 px wide, under 60 KB |
+| story_dance.mp4, story_night.mp4 | Video stories | mp4, H.264, no audio, 720 x 960, 8 s, under 1 MB each |
+| story_dance_poster.jpg, story_night_poster.jpg | Tile picture and loading frame for the videos | jpg, 540 px wide, first frame of the video |

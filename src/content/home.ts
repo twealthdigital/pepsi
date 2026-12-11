@@ -147,16 +147,77 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
 
 export type Moment = {
   id: string;
+  /** Short line on the tile. */
   caption: string;
-  /** Leave undefined for a blank slot. Add: image: require('../../assets/images/home/moment_1.jpg') */
-  image?: ImageSource;
+  /** Big line in the story. */
+  title: string;
+  /** Small line under the title in the story. */
+  sub: string;
+  /** Label on the story button. */
+  cta: string;
+  /** Category the story button jumps to. */
+  category: DrinkCategory;
+  /** How long the story stays up, in ms. Videos are 8s clips. */
+  duration: number;
+  /** Image or video shown full screen in the story. */
+  media: Exclude<SlideMedia, { kind: 'none' }>;
+  /** Picture on the tile. For a video this is its first frame. */
+  thumb: ImageSource;
 };
 
 export const MOMENTS: readonly Moment[] = [
-  { id: 'lagos', caption: 'Rooftop o\'clock' },
-  { id: 'fizzy', caption: 'Sunday on repeat' },
-  { id: 'weekend', caption: 'Match day mood' },
-  { id: 'crew', caption: 'After party glow' },
+  {
+    id: 'skate',
+    caption: 'Ride the cold',
+    title: 'Cold on the move',
+    sub: 'Ice cold, wherever the day takes you',
+    cta: 'Shop Pepsi',
+    category: 'Cans',
+    duration: 5000,
+    media: { kind: 'image', source: require('../../assets/stories/story_skate.jpg') },
+    thumb: require('../../assets/stories/story_skate.jpg'),
+  },
+  {
+    id: 'sip',
+    caption: 'Sip it loud',
+    title: 'Sip it loud',
+    sub: 'Cold, bold and made for the moment',
+    cta: 'Shop Pepsi',
+    category: 'Cans',
+    duration: 5000,
+    media: { kind: 'image', source: require('../../assets/stories/story_sip.jpg') },
+    thumb: require('../../assets/stories/story_sip.jpg'),
+  },
+  {
+    id: 'dance',
+    caption: 'Dance floor mood',
+    title: 'Pepsi on the floor',
+    sub: 'One can in, the whole room moving',
+    cta: 'Shop Pepsi',
+    category: 'All',
+    duration: 8000,
+    media: {
+      kind: 'video',
+      source: require('../../assets/stories/story_dance.mp4'),
+      poster: require('../../assets/stories/story_dance_poster.jpg'),
+    },
+    thumb: require('../../assets/stories/story_dance_poster.jpg'),
+  },
+  {
+    id: 'night',
+    caption: 'After party glow',
+    title: 'Zero sugar, full glow',
+    sub: 'The night is young, keep it cold',
+    cta: 'Shop Pepsi',
+    category: 'Cans',
+    duration: 8000,
+    media: {
+      kind: 'video',
+      source: require('../../assets/stories/story_night.mp4'),
+      poster: require('../../assets/stories/story_night_poster.jpg'),
+    },
+    thumb: require('../../assets/stories/story_night_poster.jpg'),
+  },
 ];
 
 export type Promo = {

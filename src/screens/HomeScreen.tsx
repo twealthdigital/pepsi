@@ -117,7 +117,7 @@ export const HomeScreen = memo(function HomeScreen() {
               {!searching && (
                 <>
                   <SectionHead title="Vibes on tap" />
-                  <MomentsRow inset={PAGE_PAD} />
+                  <MomentsRow inset={PAGE_PAD} onShop={jumpTo} />
 
                   <SectionHead title="Stock the cooler" />
                   <PromoBanner promo={PROMO_CRATES} onPress={onPromo} />
