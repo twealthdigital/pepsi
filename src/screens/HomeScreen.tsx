@@ -40,7 +40,7 @@ export const HomeScreen = memo(function HomeScreen() {
 
   // Android needs to know which view sits behind the glass so it can blur it.
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const bagCount = useMemo(() => getBagCount(items), [items]);
 
