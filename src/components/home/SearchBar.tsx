@@ -37,5 +37,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  input: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.black, paddingVertical: 0 },
+  input: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.black, paddingVertical: 0, outlineWidth: 0 },
 });
