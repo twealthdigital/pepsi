@@ -1,10 +1,13 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { Icon } from '../ui/Icon';
 
 type Props = { value: string; onChange: (v: string) => void };
+
+// The browser draws its own focus ring on web inputs. The RN types do not list these keys, so cast.
+const noRing = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0, outlineColor: 'transparent' } as object) : null;
 
 export const SearchBar = memo(function SearchBar({ value, onChange }: Props) {
   return (
@@ -16,7 +19,7 @@ export const SearchBar = memo(function SearchBar({ value, onChange }: Props) {
         placeholder="Find your fizz"
         placeholderTextColor={colors.slate}
         returnKeyType="search"
-        style={styles.input}
+        style={[styles.input, noRing]}
       />
       {value.length > 0 && (
         <Pressable accessibilityLabel="Clear search" hitSlop={10} onPress={() => onChange('')}>
@@ -37,5 +40,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  input: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.black, paddingVertical: 0, outlineWidth: 0 },
+  input: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.black, paddingVertical: 0 },
 });
