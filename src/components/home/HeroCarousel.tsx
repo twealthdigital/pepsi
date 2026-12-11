@@ -42,12 +42,8 @@ export const HeroCarousel = memo(function HeroCarousel({ onCta }: Props) {
           </View>
         ) : null}
 
-        <View style={styles.copy}>
-          <View style={styles.tag}>
-            <View style={styles.tagDot} />
-            <Text style={styles.tagText}>{slide.tag}</Text>
-          </View>
-          <Text style={styles.title}>{slide.title}</Text>
+        <View style={[styles.copy, slide.photoSlot && styles.copySlot]}>
+          <Text style={[styles.title, slide.photoSlot && styles.titleSlot]}>{slide.title}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={slide.cta}
@@ -82,23 +78,12 @@ const styles = StyleSheet.create({
   card: { height: HEIGHT, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.blue },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.38 },
   photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '55%' },
-  photoSlot: { position: 'absolute', top: 14, right: 14, bottom: 14, width: '40%' },
+  photoSlot: { position: 'absolute', top: 14, right: 14, bottom: 14, width: '34%' },
   photoSlotFill: { borderRadius: 20 },
-  copy: { flex: 1, padding: 18, justifyContent: 'center', gap: 10, maxWidth: '62%' },
-  tag: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    flexDirection: 'row',
-    gap: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tagDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.red },
-  tagText: { fontFamily: fonts.bodyStrong, fontSize: 10, letterSpacing: 1.2, color: colors.white },
-  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: colors.white, includeFontPadding: false },
+  copy: { flex: 1, padding: 18, justifyContent: 'center', gap: 18 },
+  copySlot: { maxWidth: '66%' },
+  title: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, color: colors.white, includeFontPadding: false },
+  titleSlot: { fontSize: 28, lineHeight: 30 },
   cta: {
     alignSelf: 'flex-start',
     height: 38,

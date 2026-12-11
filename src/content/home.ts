@@ -4,9 +4,9 @@ import type { SlideMedia } from './onboarding';
 /** Placeholder address and ETA for the delivery row. Wire to real data later. */
 export const DELIVERY = { address: 'Lekki Phase 1, Lagos', eta: '20 min' } as const;
 
-export type DrinkCategory = 'All' | 'Glass' | 'Cans' | 'PET' | 'Crates';
+export type DrinkCategory = 'All' | 'Cans' | 'Bottle' | 'Plastic' | 'Crates' | 'Pack';
 
-export const DRINK_CATEGORIES: readonly DrinkCategory[] = ['All', 'Glass', 'Cans', 'PET', 'Crates'];
+export const DRINK_CATEGORIES: readonly DrinkCategory[] = ['All', 'Cans', 'Bottle', 'Plastic', 'Crates', 'Pack'];
 
 export type ColdDrink = {
   id: string;
@@ -28,7 +28,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
   {
     id: 'glass-original',
     name: 'The Classic',
-    category: 'Glass',
+    category: 'Bottle',
     size: '35cl',
     temp: 'Bring it back',
     price: 600,
@@ -48,7 +48,7 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
   {
     id: 'pet-original',
     name: 'Big Sip',
-    category: 'PET',
+    category: 'Plastic',
     size: '50cl',
     temp: 'Served cold',
     price: 500,
@@ -77,10 +77,19 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
   {
     id: 'pet-family',
     name: 'Share Size',
-    category: 'PET',
+    category: 'Plastic',
     size: '1.5L',
     temp: 'Served cold',
     price: 1200,
+    tint: '#0B3DB8',
+  },
+  {
+    id: 'pack-six',
+    name: 'Six Pack',
+    category: 'Pack',
+    size: '6 × 33cl',
+    temp: 'Cans',
+    price: 2600,
     tint: '#0B3DB8',
   },
   {
@@ -96,7 +105,6 @@ export const COLD_DRINKS: readonly ColdDrink[] = [
 
 export type HeroSlide = {
   id: string;
-  tag: string;
   title: string;
   cta: string;
   /** Category the button jumps to. */
@@ -111,7 +119,6 @@ export type HeroSlide = {
 export const HERO_SLIDES: readonly HeroSlide[] = [
   {
     id: 'moments',
-    tag: 'DELIVERED COLD',
     title: 'Cold. Loud.\nYours.',
     cta: 'Start here',
     category: 'All',
@@ -120,7 +127,6 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
   },
   {
     id: 'pour',
-    tag: 'LISTEN CLOSELY',
     title: 'Hear the\nfizz',
     cta: 'See the cans',
     category: 'Cans',
@@ -132,10 +138,9 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
   },
   {
     id: 'ice',
-    tag: 'ICE FIRST',
     title: 'Ice first,\nthen bold',
     cta: 'See the glass',
-    category: 'Glass',
+    category: 'Bottle',
     media: { kind: 'image', source: require('../../assets/images/onboarding/ob4_poster.jpg') },
   },
 ];
@@ -178,7 +183,7 @@ export const PROMO_FAMILY: Promo = {
   title: 'Big bottle energy',
   cta: 'See the big ones',
   image: require('../../assets/images/onboarding/ob4_cans.jpg'),
-  category: 'PET',
+  category: 'Plastic',
 };
 
 /** 1200 becomes ₦1,200. */
