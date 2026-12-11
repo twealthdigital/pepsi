@@ -123,7 +123,7 @@ export const HomeScreen = memo(function HomeScreen() {
                   <PromoBanner promo={PROMO_CRATES} onPress={onPromo} />
 
                   <SectionHead title="Share the fizz" />
-                  <PromoBanner promo={PROMO_FAMILY} height={130} onPress={onPromo} />
+                  <PromoBanner promo={PROMO_FAMILY} height={160} onPress={onPromo} />
                 </>
               )}
             </View>

@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon';
 
 type Props = { promo: Promo; height?: number; onPress: (promo: Promo) => void };
 
-export const PromoBanner = memo(function PromoBanner({ promo, height = 150, onPress }: Props) {
+export const PromoBanner = memo(function PromoBanner({ promo, height = 178, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
   copy: { padding: 18, gap: 4 },
   eyebrow: { fontFamily: fonts.bodyStrong, fontSize: 10, letterSpacing: 1.6, color: 'rgba(255,255,255,0.8)' },
   title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 24, color: colors.white, includeFontPadding: false },
-  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 16 },
   cta: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.white },
 });
