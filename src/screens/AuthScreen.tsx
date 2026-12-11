@@ -13,7 +13,7 @@ import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { MediaFill } from '../components/media/MediaFill';
 import { Logo } from '../components/ui/Logo';
 import { Field, type InputHandle } from '../components/ui/Field';
-import { PillButton } from '../components/ui/PillButton';
+import { AuthButton } from '../components/ui/AuthButton';
 import { Reveal } from '../components/ui/Reveal';
 import { SegmentedToggle } from '../components/ui/SegmentedToggle';
 import { SocialButtons, type SocialProvider } from '../components/ui/SocialButtons';
@@ -198,9 +198,8 @@ export const AuthScreen = memo(function AuthScreen() {
               </Reveal>
 
               <Reveal active delay={AUTH_ENTER_DELAY + 260} distance={30}>
-                <PillButton
+                <AuthButton
                   label={loading ? 'Verifying' : isSignup ? 'Create account' : 'Sign in'}
-                  color="black"
                   loading={loading}
                   slide={authExit}
                   onPress={submit}

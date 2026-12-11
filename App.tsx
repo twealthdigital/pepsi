@@ -21,9 +21,12 @@ export default function App() {
   const { width } = useWindowDimensions();
   const stage = useAppStore((s) => s.stage);
   const setStage = useAppStore((s) => s.setStage);
-  const onLoaded = useCallback(() => setStage('onboarding'), [setStage]);
-  // A saved session skips loading, onboarding and auth and opens straight on home.
-  // Nothing renders until the saved session has been read, so there is no flash of the wrong screen.
+  // Every start, reload included, plays the load screen first. A saved session then lands on home,
+  // anyone else goes on to onboarding. Nothing renders until the saved session has been read.
+  const onLoaded = useCallback(
+    () => setStage(useAuthStore.getState().user ? 'home' : 'onboarding'),
+    [setStage],
+  );
   const hydrated = useAuthStore((s) => s.hydrated);
   const user = useAuthStore((s) => s.user);
   const [ready, setReady] = useState(false);
@@ -44,10 +47,9 @@ export default function App() {
       authExit.value = 1;
       setAuthGone(true);
       setOnboardingGone(true);
-      setStage('home');
     }
     setReady(true);
-  }, [hydrated, ready, user, setStage]);
+  }, [hydrated, ready, user]);
 
   useEffect(() => {
     if (stage === 'home') {
@@ -75,7 +77,8 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style={stage === 'home' ? 'dark' : 'light'} />
-      {stage === 'home' && (
+      {/* A saved session keeps home warm under the loader, so the wipe lands right on it. */}
+      {(stage === 'home' || (stage === 'loading' && !!user)) && (
         <Animated.View style={[StyleSheet.absoluteFill, homeStyle]}>
           <HomeScreen />
         </Animated.View>
@@ -86,7 +89,7 @@ export default function App() {
         </Animated.View>
       )}
       {/* Onboarding mounts under the loader so its videos are warm when the wipe ends. */}
-      {(stage === 'loading' || stage === 'onboarding' || (stage === 'auth' && !onboardingGone)) && (
+      {((stage === 'loading' && !user) || stage === 'onboarding' || (stage === 'auth' && !onboardingGone)) && (
         <OnboardingScreen ready={stage !== 'loading'} leaving={stage === 'auth'} onLeft={onOnboardingLeft} />
       )}
       {stage === 'loading' && <LoadingScreen onDone={onLoaded} />}
