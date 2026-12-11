@@ -34,3 +34,4 @@ The "Vibes on tap" tiles open as stories. Text, order and button targets live in
 | story_skate.jpg, story_sip.jpg | Image stories and their tiles | jpg, 720 px wide, under 60 KB |
 | story_dance.mp4, story_night.mp4 | Video stories | mp4, H.264, no audio, 720 x 960, 8 s, under 1 MB each |
 | story_dance_poster.jpg, story_night_poster.jpg | Tile picture and loading frame for the videos | jpg, 540 px wide, first frame of the video |
+| promo_sale.mp4, promo_sale_poster.jpg | "Six pack sale" banner above "Stock the cooler" (`PROMO_SALE` in `src/content/home.ts`) | mp4, H.264, no audio, 480 x 854, 6 s, under 700 KB, plus first-frame jpg |

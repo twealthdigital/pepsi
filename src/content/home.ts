@@ -1,4 +1,5 @@
 import type { ImageSource } from 'expo-image';
+import type { VideoSource } from 'expo-video';
 import type { SlideMedia } from './onboarding';
 
 /** Placeholder address and ETA for the delivery row. Wire to real data later. */
@@ -227,6 +228,27 @@ export type Promo = {
   cta: string;
   image?: ImageSource;
   category: DrinkCategory;
+};
+
+export type PromoVideo = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  cta: string;
+  category: DrinkCategory;
+  source: VideoSource;
+  /** First frame, shown until the video starts. */
+  poster: ImageSource;
+};
+
+export const PROMO_SALE: PromoVideo = {
+  id: 'sale',
+  eyebrow: 'SALE THIS WEEK',
+  title: 'Six cans,\none cold deal',
+  cta: 'Six packs from ₦2,600',
+  category: 'Pack',
+  source: require('../../assets/stories/promo_sale.mp4'),
+  poster: require('../../assets/stories/promo_sale_poster.jpg'),
 };
 
 export const PROMO_CRATES: Promo = {

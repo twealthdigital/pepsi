@@ -5,7 +5,7 @@ import { BlurTargetView } from 'expo-blur';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { getBagCount, useBagStore } from '../store/bagStore';
-import { COLD_DRINKS, PROMO_CRATES, PROMO_FAMILY, type DrinkCategory, type HeroSlide, type Promo } from '../content/home';
+import { COLD_DRINKS, PROMO_CRATES, PROMO_FAMILY, PROMO_SALE, type DrinkCategory, type HeroSlide, type Promo } from '../content/home';
 import { HomeTopBar } from '../components/home/HomeTopBar';
 import { SearchBar } from '../components/home/SearchBar';
 import { HeroCarousel } from '../components/home/HeroCarousel';
@@ -14,6 +14,7 @@ import { SectionHead } from '../components/home/SectionHead';
 import { ProductCard } from '../components/home/ProductCard';
 import { MomentsRow } from '../components/home/MomentsRow';
 import { PromoBanner } from '../components/home/PromoBanner';
+import { PromoVideoBanner } from '../components/home/PromoVideoBanner';
 import { BagSheet } from '../components/home/BagSheet';
 import { GlassTabBar, TAB_BAR_GAP, TAB_BAR_HEIGHT, type TabKey } from '../components/nav/GlassTabBar';
 
@@ -71,6 +72,7 @@ export const HomeScreen = memo(function HomeScreen() {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, []);
   const onHeroCta = useCallback((slide: HeroSlide) => jumpTo(slide.category), [jumpTo]);
+  const onSale = useCallback((c: DrinkCategory) => jumpTo(c), [jumpTo]);
   const onPromo = useCallback((promo: Promo) => jumpTo(promo.category), [jumpTo]);
 
   return (
@@ -118,6 +120,9 @@ export const HomeScreen = memo(function HomeScreen() {
                 <>
                   <SectionHead title="Vibes on tap" />
                   <MomentsRow inset={PAGE_PAD} onShop={jumpTo} />
+
+                  <SectionHead title="Six pack sale" />
+                  <PromoVideoBanner promo={PROMO_SALE} onPress={onSale} />
 
                   <SectionHead title="Stock the cooler" />
                   <PromoBanner promo={PROMO_CRATES} onPress={onPromo} />
