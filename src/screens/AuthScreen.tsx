@@ -16,6 +16,7 @@ import { Field, type InputHandle } from '../components/ui/Field';
 import { PillButton } from '../components/ui/PillButton';
 import { Reveal } from '../components/ui/Reveal';
 import { SegmentedToggle } from '../components/ui/SegmentedToggle';
+import { SocialButtons, type SocialProvider } from '../components/ui/SocialButtons';
 
 type Mode = 'signin' | 'signup';
 type Errors = Partial<Record<'name' | 'email' | 'password', string>>;
@@ -30,6 +31,11 @@ export const AUTH_ENTER_DELAY = 120;
 const VERIFY_MS = 1500;
 const CARD_SPRING = { damping: 13, stiffness: 120, mass: 0.9 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Placeholder accounts until real Google and Apple sign in is wired (expo-auth-session or the native SDKs).
+const SOCIAL_USER: Record<SocialProvider, { name: string; email: string }> = {
+  google: { name: 'Google User', email: 'google.user@gmail.com' },
+  apple: { name: 'Apple User', email: 'apple.user@icloud.com' },
+};
 const BG = onboardingSlides[onboardingSlides.length - 1].media;
 
 export const AuthScreen = memo(function AuthScreen() {
@@ -102,6 +108,15 @@ export const AuthScreen = memo(function AuthScreen() {
       setStage('home');
     }, VERIFY_MS);
   }, [mode, name, email, password, loading, leaving, setStage, signIn]);
+
+  // Social sign in skips the form and the verify wait. It goes straight to home, same slide off as the form.
+  const socialSignIn = useCallback((provider: SocialProvider) => {
+    if (loading || leaving) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setLeaving(true);
+    signIn(SOCIAL_USER[provider]);
+    setStage('home');
+  }, [loading, leaving, setStage, signIn]);
 
   return (
     <View style={[styles.root, { height: fullHeight }]}>
@@ -190,6 +205,10 @@ export const AuthScreen = memo(function AuthScreen() {
                   slide={authExit}
                   onPress={submit}
                 />
+              </Reveal>
+
+              <Reveal active delay={AUTH_ENTER_DELAY + 320} distance={30}>
+                <SocialButtons onPress={socialSignIn} disabled={loading || leaving} />
               </Reveal>
 
               <Animated.View entering={FadeIn.delay(AUTH_ENTER_DELAY + 400)} style={styles.footer}>
