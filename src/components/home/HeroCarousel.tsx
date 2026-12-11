@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
@@ -35,15 +36,29 @@ export const HeroCarousel = memo(function HeroCarousel({ onCta }: Props) {
         {hasMedia && <View pointerEvents="none" style={styles.scrim} />}
 
         {slide.photo ? (
-          <Image source={slide.photo} style={styles.photo} contentFit="cover" />
+          <>
+            <Image source={slide.photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+            <View pointerEvents="none" style={styles.photoDim} />
+            {/* Deep Pepsi blue fades in from the left so the headline sits on calm colour and the photo melts into it. */}
+            <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
+              <Defs>
+                <LinearGradient id="heroShade" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.blueDeep} stopOpacity={0.92} />
+                  <Stop offset="0.55" stopColor={colors.blueDeep} stopOpacity={0.55} />
+                  <Stop offset="1" stopColor={colors.blueDeep} stopOpacity={0.05} />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroShade)" />
+            </Svg>
+          </>
         ) : slide.photoSlot ? (
           <View style={styles.photoSlot}>
             <MediaPlaceholder tone="glass" label="Photo" style={styles.photoSlotFill} />
           </View>
         ) : null}
 
-        <View style={[styles.copy, slide.photoSlot && styles.copySlot]}>
-          <Text style={[styles.title, slide.photoSlot && styles.titleSlot]}>{slide.title}</Text>
+        <View style={[styles.copy, slide.photoSlot && styles.copySlot, !!slide.photo && styles.copyPhoto]}>
+          <Text style={[styles.title, slide.photoSlot && styles.titleSlot, !!slide.photo && styles.titlePhoto]}>{slide.title}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={slide.cta}
@@ -77,13 +92,15 @@ export const HeroCarousel = memo(function HeroCarousel({ onCta }: Props) {
 const styles = StyleSheet.create({
   card: { height: HEIGHT, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.blue },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.38 },
-  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '55%' },
+  photoDim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.28 },
   photoSlot: { position: 'absolute', top: 14, right: 14, bottom: 14, width: '34%' },
   photoSlotFill: { borderRadius: 20 },
   copy: { flex: 1, padding: 18, justifyContent: 'center', gap: 18 },
   copySlot: { maxWidth: '66%' },
+  copyPhoto: { maxWidth: '80%' },
   title: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, color: colors.white, includeFontPadding: false },
   titleSlot: { fontSize: 28, lineHeight: 30 },
+  titlePhoto: { fontSize: 34, lineHeight: 36 },
   cta: {
     alignSelf: 'flex-start',
     height: 38,

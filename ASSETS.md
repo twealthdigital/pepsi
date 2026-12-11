@@ -24,7 +24,7 @@ Tip: the bottom 38% of each screen is covered by the white sheet, so keep the ke
 Blank slots show until these are added. Drop the file in, then set `image` (or `photo`) with a `require()` in `src/content/home.ts`.
 | Slot | Where | Spec |
 |---|---|---|
-| hero_person.jpg | `HERO_SLIDES[0].photo` | Person with a Pepsi, subject on the right, jpg 800 x 800 |
+| hero_person.jpg | `HERO_SLIDES[0].photo` | Added. Wide photo, subject on the right, fades under a blue shade on the left |
 | moment_lagos.jpg | `MOMENTS[0].image` | Portrait lifestyle photo, jpg 600 x 760 |
 | moment_fizzy.jpg | `MOMENTS[1].image` | Portrait lifestyle photo, jpg 600 x 760 |
 | moment_weekend.jpg | `MOMENTS[2].image` | Portrait lifestyle photo, jpg 600 x 760 |

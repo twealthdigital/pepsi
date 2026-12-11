@@ -123,7 +123,7 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     cta: 'Start here',
     category: 'All',
     media: { kind: 'none' },
-    photoSlot: true,
+    photo: require('../../assets/images/home/hero_person.jpg'),
   },
   {
     id: 'pour',
