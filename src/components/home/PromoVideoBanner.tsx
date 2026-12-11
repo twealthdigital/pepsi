@@ -6,16 +6,16 @@ import type { DrinkCategory, PromoVideo } from '../../content/home';
 import { VideoFill } from '../media/MediaFill';
 import { Icon } from '../ui/Icon';
 
-type Props = { promo: PromoVideo; height?: number; onPress: (category: DrinkCategory) => void };
+type Props = { promo: PromoVideo; onPress: (category: DrinkCategory) => void };
 
-/** Same card as PromoBanner, with a looping muted video behind the words and a dark overlay. */
-export const PromoVideoBanner = memo(function PromoVideoBanner({ promo, height = 178, onPress }: Props) {
+/** Same card style as PromoBanner, but as tall as the video itself so the whole clip shows, with a plain dark overlay. */
+export const PromoVideoBanner = memo(function PromoVideoBanner({ promo, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${promo.eyebrow} ${promo.title}`}
       onPress={() => onPress(promo.category)}
-      style={({ pressed }) => [styles.card, { height }, pressed && { opacity: 0.94 }]}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.94 }]}
     >
       <VideoFill source={promo.source} poster={promo.poster} playing />
       <View pointerEvents="none" style={styles.scrim} />
@@ -34,8 +34,8 @@ export const PromoVideoBanner = memo(function PromoVideoBanner({ promo, height =
 });
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, overflow: 'hidden', backgroundColor: colors.black, justifyContent: 'flex-end' },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.55 },
+  card: { width: '100%', maxWidth: 420, alignSelf: 'center', aspectRatio: 480 / 854, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.black },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.black, opacity: 0.72 },
   copy: { ...StyleSheet.absoluteFill, padding: 18, justifyContent: 'space-between' },
   top: { gap: 4 },
   eyebrow: { fontFamily: fonts.bodyStrong, fontSize: 10, letterSpacing: 1.6, color: 'rgba(255,255,255,0.8)' },
