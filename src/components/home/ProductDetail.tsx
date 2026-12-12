@@ -1,5 +1,7 @@
-import { memo, useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { memo, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,23 +24,83 @@ type Props = {
 
 const MAX_QTY = 20;
 const SHEET_LIFT = 30;
+const BTN_WIDE = 156;
+const BTN_ROUND = 50;
+/** Time the spinner shows before the drink lands in the bag, then how long the tick stays. */
+const LOAD_MS = 900;
+const TICK_MS = 800;
+
+type Phase = 'idle' | 'loading' | 'done';
 
 /** Full screen product page. The photo runs under the status bar to the very top, the details sit on a white sheet below it. */
 export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onClose, onBag, onAdd }: Props) {
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const safeTop = useSafeTop();
   const [qty, setQty] = useState(1);
+  const [phase, setPhase] = useState<Phase>('idle');
 
-  // Every product opens at one.
+  // The page slides in from the right and slides back out, so it stays mounted until the exit finishes.
+  const [shown, setShown] = useState<ColdDrink | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const progress = useSharedValue(0);
+  const btnW = useSharedValue(BTN_WIDE);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+
   useEffect(() => {
-    if (drink) setQty(1);
+    if (drink) {
+      clearTimers();
+      setShown(drink);
+      setQty(1);
+      setPhase('idle');
+      btnW.value = BTN_WIDE;
+      setMounted(true);
+      progress.value = withTiming(1, { duration: 340, easing: Easing.out(Easing.cubic) });
+    } else {
+      clearTimers();
+      progress.value = withTiming(0, { duration: 280, easing: Easing.in(Easing.cubic) }, (finished) => {
+        if (finished) scheduleOnRN(setMounted, false);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drink]);
 
-  if (!drink) return null;
+  useEffect(() => clearTimers, []);
+
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.value) * width }] }));
+  const btnStyle = useAnimatedStyle(() => ({ width: btnW.value }));
+
+  if (!mounted || !shown) return null;
+  const item = shown;
 
   const heroH = Math.round(height * 0.5);
-  const total = drink.price * qty;
+  const total = item.price * qty;
+
+  const addToBag = () => {
+    if (phase !== 'idle') return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setPhase('loading');
+    btnW.value = withTiming(BTN_ROUND, { duration: 240, easing: Easing.out(Easing.cubic) });
+    timers.current.push(
+      setTimeout(() => {
+        onAdd(item.id, qty);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        setPhase('done');
+        timers.current.push(
+          setTimeout(() => {
+            setPhase('idle');
+            setQty(1);
+            btnW.value = withTiming(BTN_WIDE, { duration: 260, easing: Easing.out(Easing.cubic) });
+          }, TICK_MS),
+        );
+      }, LOAD_MS),
+    );
+  };
 
   const change = (next: number) => {
     Haptics.selectionAsync().catch(() => {});
@@ -46,11 +108,11 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
   };
 
   return (
-    <Modal visible animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-      <View style={styles.root}>
-        <View style={[styles.hero, { height: heroH + SHEET_LIFT, backgroundColor: drink.tint }]}>
-          {drink.image ? (
-            <Image source={drink.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} />
+    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+      <Animated.View style={[styles.root, slide]}>
+        <View style={[styles.hero, { height: heroH + SHEET_LIFT, backgroundColor: item.tint }]}>
+          {item.image ? (
+            <Image source={item.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} />
           ) : (
             <MediaPlaceholder tone="dark" label="Photo soon" />
           )}
@@ -75,10 +137,10 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
             <View style={styles.titleRow}>
               <View style={styles.titleCol}>
                 <Text style={styles.name} numberOfLines={2}>
-                  {drink.name}
+                  {item.name}
                 </Text>
                 <Text style={styles.sub}>
-                  {drink.category} · {drink.size} · {drink.temp}
+                  {item.category} · {item.size} · {item.temp}
                 </Text>
               </View>
               <View style={styles.eta}>
@@ -90,7 +152,7 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
             <Text style={styles.label}>Size</Text>
             <View style={styles.sizeRow}>
               <View style={styles.sizeChip}>
-                <Text style={styles.sizeText}>{drink.size}</Text>
+                <Text style={styles.sizeText}>{item.size}</Text>
               </View>
             </View>
 
@@ -120,7 +182,7 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
             </View>
 
             <Text style={styles.about}>
-              Crisp, refreshing and chilled to order. {drink.size} of {drink.name}, delivered to your door in {ETA_LABEL}.
+              Crisp, refreshing and chilled to order. {item.size} of {item.name}, delivered to your door in {ETA_LABEL}.
             </Text>
           </ScrollView>
 
@@ -129,22 +191,31 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
               <Text style={styles.totalLabel}>Total</Text>
               <Text style={styles.total}>{formatNaira(total)}</Text>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Add ${qty} ${drink.name} to bag`}
-              onPress={() => {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-                onAdd(drink.id, qty);
-                onClose();
-              }}
-              style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
-            >
-              <Icon name="bag" size={18} color={colors.red} strokeWidth={2.4} />
-              <Text style={styles.addText}>Add to bag</Text>
-            </Pressable>
+            <Animated.View style={btnStyle}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Add ${qty} ${item.name} to bag`}
+                accessibilityState={{ busy: phase === 'loading' }}
+                onPress={addToBag}
+                style={({ pressed }) => [styles.addBtn, pressed && phase === 'idle' && styles.pressed]}
+              >
+                {phase === 'loading' ? (
+                  <ActivityIndicator size="small" color={colors.red} />
+                ) : phase === 'done' ? (
+                  <Icon name="check" size={22} color={colors.red} strokeWidth={3} />
+                ) : (
+                  <>
+                    <Icon name="bag" size={18} color={colors.red} strokeWidth={2.4} />
+                    <Text style={styles.addText} numberOfLines={1}>
+                      Add to bag
+                    </Text>
+                  </>
+                )}
+              </Pressable>
+            </Animated.View>
           </View>
         </View>
-      </View>
+      </Animated.View>
     </Modal>
   );
 });
@@ -234,13 +305,15 @@ const styles = StyleSheet.create({
   totalLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.white },
   total: { fontFamily: fonts.display, fontSize: 24, color: colors.white, fontVariant: ['tabular-nums'] },
   addBtn: {
+    width: '100%',
     height: 50,
-    paddingHorizontal: 22,
     borderRadius: 25,
     backgroundColor: colors.white,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
+    overflow: 'hidden',
   },
   addText: { fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.red },
   pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
