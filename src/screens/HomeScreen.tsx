@@ -21,6 +21,7 @@ import { LocationSheet } from '../components/checkout/LocationSheet';
 import { OrdersScreen } from './OrdersScreen';
 import { BrowseScreen } from './BrowseScreen';
 import { DropHeader } from '../components/nav/DropHeader';
+import { AccountDrawer } from '../components/account/AccountDrawer';
 import { useDropHeader } from '../hooks/useDropHeader';
 import { GlassTabBar, TAB_BAR_GAP, TAB_BAR_HEIGHT, type TabKey } from '../components/nav/GlassTabBar';
 
@@ -29,7 +30,7 @@ const GRID_GAP = 14;
 const WEB_TOP_FLOOR = 16;
 
 /**
- * Home, Browse and Orders are built. Account is an empty white page for now.
+ * Home, Browse and Orders are built. Account is a side panel.
  * The root pads the top safe area so content never sits under the status bar or camera cutout.
  */
 export const HomeScreen = memo(function HomeScreen() {
@@ -46,6 +47,7 @@ export const HomeScreen = memo(function HomeScreen() {
   const [bagOpen, setBagOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
 
   // Android needs to know which view sits behind the glass so it can blur it.
@@ -169,7 +171,20 @@ export const HomeScreen = memo(function HomeScreen() {
       )}
 
       {/* Outside the blur target so it never tries to blur itself. */}
-      <GlassTabBar active={tab} onChange={setTab} blurTarget={blurTarget} />
+      <GlassTabBar
+        active={accountOpen ? 'account' : tab}
+        // Account opens the side panel instead of switching page.
+        onChange={(t) => (t === 'account' ? setAccountOpen(true) : setTab(t))}
+        blurTarget={blurTarget}
+      />
+
+      {/* After the tab bar so it draws above it. */}
+      <AccountDrawer
+        open={accountOpen}
+        onOpenChange={setAccountOpen}
+        onOrders={() => setTab('orders')}
+        onLocation={() => setLocationOpen(true)}
+      />
 
       <BagSheet
         visible={bagOpen}

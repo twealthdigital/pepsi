@@ -41,7 +41,7 @@ White and Pepsi blue home screen, red only as small touches: logo and bag, deliv
 
 Safe area: the root pads the top inset (with a 16px floor on web), so nothing sits under the status bar or camera cutout. `GlassTabBar` floats above the bottom inset and the scroll content leaves room for it. The status bar turns dark on home (`App.tsx`).
 
-`GlassTabBar` is a light frosted bar built on `expo-blur`. On Android the content behind it is wrapped in `BlurTargetView`. Tabs live in `TABS` in `GlassTabBar.tsx`: Home, Browse, Orders, Account. Home, Browse and Orders are built. Account is an empty page for now.
+`GlassTabBar` is a light frosted bar built on `expo-blur`. On Android the content behind it is wrapped in `BlurTargetView`. Tabs live in `TABS` in `GlassTabBar.tsx`: Home, Browse, Orders, Account. Home, Browse and Orders are built. Account is a side panel (`AccountDrawer`): arrow on its edge or the Account tab opens it, 70% wide, above the tab bar.
 
 All home copy, prices, slides and media live in `src/content/home.ts`. Anything without an `image` shows a blank `MediaPlaceholder`.
 
