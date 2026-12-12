@@ -5,7 +5,7 @@ import { useSafeTop } from '../hooks/useSafeTop';
 import { BlurTargetView } from 'expo-blur';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
-import { getBagCount, useBagStore } from '../store/bagStore';
+import { useBagStore } from '../store/bagStore';
 import { COLD_DRINKS, PROMO_CRATES, PROMO_FAMILY, PROMO_SALE, type DrinkCategory, type HeroSlide, type Promo } from '../content/home';
 import { HomeTopBar } from '../components/home/HomeTopBar';
 import { SearchBar } from '../components/home/SearchBar';
@@ -63,7 +63,8 @@ export const HomeScreen = memo(function HomeScreen() {
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  const bagCount = useMemo(() => getBagCount(items), [items]);
+  // The bubble counts different products, not total quantity.
+  const bagCount = useMemo(() => Object.keys(items).length, [items]);
 
   // The fixed header drops in on scroll down for Home, Browse and Orders, and starts hidden on each page.
   const { progress, onScroll, reset } = useDropHeader();
