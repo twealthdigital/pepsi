@@ -2,7 +2,7 @@ import { Platform, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Extra air under the status bar so nothing hugs the clock or the camera cutout. */
-const BREATHING = 12;
+const BREATHING = 6;
 /**
  * Browsers report a top inset of 0 even when a phone frame draws a status bar and a Dynamic Island over the page.
  * 54 clears a modern iPhone's status bar, so web previews match what a real phone does.
