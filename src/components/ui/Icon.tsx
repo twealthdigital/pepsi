@@ -29,7 +29,8 @@ export type IconName =
   | 'lock'
   | 'chevronLeft'
   | 'copy'
-  | 'truck';
+  | 'truck'
+  | 'logout';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -197,6 +198,13 @@ export const Icon = memo(function Icon({ name, size = 22, color = '#FFFFFF', str
           <Path d="M14 8h4l4 4v4h-8z" />
           <Circle cx={5.5} cy={18.5} r={2} />
           <Circle cx={18.5} cy={18.5} r={2} />
+        </>
+      )}
+      {name === 'logout' && (
+        <>
+          <Path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <Polyline points="16 17 21 12 16 7" />
+          <Path d="M21 12H9" />
         </>
       )}
     </Svg>

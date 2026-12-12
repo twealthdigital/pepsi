@@ -10,7 +10,9 @@ import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/appStore';
 import { useLocationStore } from '../../store/locationStore';
 import { useOrderStore } from '../../store/orderStore';
+import { getBagCount, useBagStore } from '../../store/bagStore';
 import { Icon, type IconName } from '../ui/Icon';
+import { Logo } from '../ui/Logo';
 
 type Props = {
   open: boolean;
@@ -35,13 +37,13 @@ function initials(name: string): string {
   return letters || 'P';
 }
 
-type RowProps = { icon: IconName; title: string; sub?: string; onPress: () => void };
+type RowProps = { icon: IconName; iconColor?: string; title: string; sub?: string; last?: boolean; onPress: () => void };
 
-const Row = memo(function Row({ icon, title, sub, onPress }: RowProps) {
+const Row = memo(function Row({ icon, iconColor = colors.blue, title, sub, last, onPress }: RowProps) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && styles.rowPressed]}>
       <View style={styles.rowIcon}>
-        <Icon name={icon} size={18} color={colors.blue} strokeWidth={2} />
+        <Icon name={icon} size={18} color={iconColor} strokeWidth={2.2} />
       </View>
       <View style={styles.rowText}>
         <Text style={styles.rowTitle}>{title}</Text>
@@ -72,6 +74,7 @@ export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, o
   const setStage = useAppStore((s) => s.setStage);
   const place = useLocationStore((s) => s.place);
   const orderCount = useOrderStore((s) => s.orders.length);
+  const bagCount = useBagStore((s) => getBagCount(s.items));
 
   const p = useSharedValue(0);
   useEffect(() => {
@@ -93,6 +96,7 @@ export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, o
   const arrowStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${p.value * 180}deg` }] }));
 
   const name = user?.name ?? 'Guest';
+  const firstName = name.split(/\s+/)[0] || 'Guest';
   const toggle = () => {
     Haptics.selectionAsync().catch(() => {});
     onOpenChange(!open);
@@ -113,47 +117,70 @@ export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, o
       />
 
       <Animated.View pointerEvents="box-none" style={[styles.panelWrap, { width: panelW }, panelStyle]}>
-        <View style={[styles.panel, { paddingTop: Math.max(insets.top, 16) + 12, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-          <View style={styles.profile}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initials(name)}</Text>
+        <View style={styles.panel}>
+          <View style={styles.clip}>
+            {/* Faint Pepsi globe sits behind the lower half so the panel never feels empty. */}
+            <View pointerEvents="none" style={[styles.watermark, { bottom: Math.max(insets.bottom, 16) + 40, width: panelW * 0.9, height: panelW * 0.9 }]}>
+              <Logo size={panelW * 0.9} variant="mono" color={colors.ice} />
             </View>
-            <View style={styles.profileText}>
+
+            <View style={[styles.hero, { paddingTop: Math.max(insets.top, 16) + 16 }]}>
+              <View pointerEvents="none" style={styles.fizzBig} />
+              <View pointerEvents="none" style={styles.fizzMid} />
+              <View pointerEvents="none" style={styles.fizzDot} />
+              <View style={styles.avatarRing}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{initials(name)}</Text>
+                </View>
+              </View>
+              <Text style={styles.greet}>Welcome back</Text>
               <Text style={styles.name} numberOfLines={1}>
-                {name}
+                {firstName}
               </Text>
               {!!user?.email && (
-                <Text style={styles.email} numberOfLines={1}>
-                  {user.email}
-                </Text>
+                <View style={styles.emailPill}>
+                  <Text style={styles.email} numberOfLines={1}>
+                    {user.email}
+                  </Text>
+                </View>
               )}
             </View>
+
+            <View style={styles.body}>
+              <View style={styles.stats}>
+                <View style={styles.stat}>
+                  <Text style={styles.statValue}>{orderCount}</Text>
+                  <Text style={styles.statLabel}>{orderCount === 1 ? 'Order placed' : 'Orders placed'}</Text>
+                </View>
+                <View style={styles.stat}>
+                  <Text style={styles.statValue}>{bagCount}</Text>
+                  <Text style={styles.statLabel}>{bagCount === 1 ? 'Item in bag' : 'Items in bag'}</Text>
+                </View>
+              </View>
+
+              <Text style={styles.section}>YOUR ACCOUNT</Text>
+              <View style={styles.menu}>
+                <Row icon="receipt" title="My orders" sub="Track and revisit" onPress={then(onOrders)} />
+                <Row icon="pin" iconColor={colors.red} title="Delivery address" sub={place.title} last onPress={then(onLocation)} />
+              </View>
+
+              <View style={styles.spacer} />
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                  onOpenChange(false);
+                  signOut();
+                  setStage('auth');
+                }}
+                style={({ pressed }) => [styles.signOut, pressed && styles.signOutPressed]}
+              >
+                <Icon name="logout" size={18} color={colors.red} strokeWidth={2.4} />
+                <Text style={styles.signOutText}>Sign out</Text>
+              </Pressable>
+            </View>
           </View>
-
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>{orderCount}</Text>
-            <Text style={styles.statLabel}>{orderCount === 1 ? 'order placed' : 'orders placed'}</Text>
-          </View>
-
-          <View style={styles.menu}>
-            <Row icon="receipt" title="My orders" sub="Track and revisit" onPress={then(onOrders)} />
-            <Row icon="pin" title="Delivery address" sub={place.title} onPress={then(onLocation)} />
-          </View>
-
-          <View style={styles.spacer} />
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              onOpenChange(false);
-              signOut();
-              setStage('auth');
-            }}
-            style={({ pressed }) => [styles.signOut, pressed && styles.rowPressed]}
-          >
-            <Text style={styles.signOutText}>Sign out</Text>
-          </Pressable>
         </View>
 
         <Pressable
@@ -177,18 +204,20 @@ const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, zIndex: 40 },
   backdrop: { backgroundColor: 'rgba(10, 10, 16, 0.5)' },
   panelWrap: { position: 'absolute', top: 0, bottom: 0, left: 0 },
+  // Holds the shadow. The clip view inside rounds the corners without cutting the shadow off.
   panel: {
     flex: 1,
-    backgroundColor: colors.white,
     borderTopRightRadius: 32,
     borderBottomRightRadius: 32,
-    paddingHorizontal: 20,
+    backgroundColor: colors.white,
     shadowColor: colors.black,
     shadowOpacity: 0.18,
     shadowRadius: 24,
     shadowOffset: { width: 6, height: 0 },
     elevation: 16,
   },
+  clip: { flex: 1, overflow: 'hidden', borderTopRightRadius: 32, borderBottomRightRadius: 32 },
+  watermark: { position: 'absolute', right: -60 },
   // Centered on the panel's right edge: half on the panel, half outside it.
   handle: {
     position: 'absolute',
@@ -209,23 +238,39 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 18,
   },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: fonts.display, fontSize: 20, color: colors.white, includeFontPadding: false },
-  profileText: { flex: 1 },
-  name: { fontFamily: fonts.display, fontSize: 19, color: colors.black, includeFontPadding: false },
-  email: { fontFamily: fonts.body, fontSize: 12, color: colors.slate, marginTop: 3 },
-  stat: { marginTop: 22, padding: 16, borderRadius: 22, backgroundColor: colors.ice },
-  statValue: { fontFamily: fonts.display, fontSize: 30, color: colors.blue, includeFontPadding: false },
-  statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.slate, marginTop: 2 },
-  menu: { marginTop: 14, gap: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 16 },
+  hero: {
+    backgroundColor: colors.blue,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    borderBottomRightRadius: 40,
+    overflow: 'hidden',
+  },
+  fizzBig: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: colors.blueDeep, right: -44, top: -36 },
+  fizzMid: { position: 'absolute', width: 54, height: 54, borderRadius: 27, backgroundColor: colors.blueDeep, right: 52, bottom: 18 },
+  fizzDot: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: colors.red, right: 30, top: 108 },
+  avatarRing: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 66, height: 66, borderRadius: 33, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: fonts.display, fontSize: 24, color: colors.white, includeFontPadding: false },
+  greet: { fontFamily: fonts.bodyStrong, fontSize: 12, letterSpacing: 1.5, color: colors.ice, marginTop: 16, textTransform: 'uppercase' },
+  name: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34, color: colors.white, marginTop: 2, includeFontPadding: false },
+  emailPill: { alignSelf: 'flex-start', maxWidth: '100%', marginTop: 10, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.blueDeep },
+  email: { fontFamily: fonts.body, fontSize: 12, color: colors.ice },
+  body: { flex: 1, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 },
+  stats: { flexDirection: 'row', gap: 10 },
+  stat: { flex: 1, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.ice },
+  statValue: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32, color: colors.blue, includeFontPadding: false },
+  statLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.slate, marginTop: 2 },
+  section: { fontFamily: fonts.bodyStrong, fontSize: 11, letterSpacing: 1.5, color: colors.slate, marginTop: 22, marginBottom: 8, marginLeft: 4 },
+  menu: { borderRadius: 22, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12 },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowPressed: { backgroundColor: colors.ice },
   rowIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.ice, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1 },
   rowTitle: { fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.black },
   rowSub: { fontFamily: fonts.body, fontSize: 12, color: colors.slate, marginTop: 1 },
   spacer: { flex: 1, minHeight: 16 },
-  signOut: { height: 50, borderRadius: 25, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  signOut: { height: 52, borderRadius: 26, backgroundColor: '#FDECED', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  signOutPressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   signOutText: { fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.red },
 });

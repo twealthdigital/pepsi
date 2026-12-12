@@ -34,8 +34,8 @@ const CARD_SPRING = { damping: 13, stiffness: 120, mass: 0.9 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Placeholder accounts until real Google and Apple sign in is wired (expo-auth-session or the native SDKs).
 const SOCIAL_USER: Record<SocialProvider, { name: string; email: string }> = {
-  google: { name: 'Google User', email: 'google.user@gmail.com' },
-  apple: { name: 'Apple User', email: 'apple.user@icloud.com' },
+  google: { name: 'Fortune', email: 'fortune@gmail.com' },
+  apple: { name: 'Fortune', email: 'fortune@icloud.com' },
 };
 const BG = onboardingSlides[onboardingSlides.length - 1].media;
 
