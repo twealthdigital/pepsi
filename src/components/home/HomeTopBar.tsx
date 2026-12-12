@@ -5,14 +5,16 @@ import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { springs } from '../../theme/motion';
-import { DELIVERY } from '../../content/home';
+import { ETA_LABEL } from '../../content/checkout';
+import { useLocationStore } from '../../store/locationStore';
 import { Logo } from '../ui/Logo';
 import { Icon } from '../ui/Icon';
 
-type Props = { bagCount: number; onBag: () => void };
+type Props = { bagCount: number; onBag: () => void; onLocation: () => void };
 
 /** Logo and bag on top, delivery address and ETA underneath. Scrolls with the page. */
-export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag }: Props) {
+export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag, onLocation }: Props) {
+  const place = useLocationStore((s) => s.place);
   const pop = useSharedValue(1);
   useEffect(() => {
     if (bagCount > 0) pop.value = withSequence(withSpring(1.3, springs.pop), withSpring(1, springs.soft));
@@ -43,19 +45,19 @@ export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag }: Props) {
       </View>
 
       <View style={styles.deliverRow}>
-        <View style={styles.deliverCol}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Change delivery location" onPress={onLocation} style={styles.deliverCol}>
           <Text style={styles.deliverLabel}>Bringing it to</Text>
           <View style={styles.addressRow}>
             <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
             <Text style={styles.address} numberOfLines={1}>
-              {DELIVERY.address}
+              {place.title}
             </Text>
             <Icon name="chevronDown" size={16} color={colors.black} strokeWidth={2.4} />
           </View>
-        </View>
+        </Pressable>
         <View style={styles.eta}>
           <Icon name="clock" size={14} color={colors.blue} strokeWidth={2.4} />
-          <Text style={styles.etaText}>{DELIVERY.eta}</Text>
+          <Text style={styles.etaText}>{ETA_LABEL}</Text>
         </View>
       </View>
     </View>

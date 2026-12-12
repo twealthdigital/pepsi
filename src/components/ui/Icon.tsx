@@ -20,7 +20,16 @@ export type IconName =
   | 'clock'
   | 'grid'
   | 'receipt'
-  | 'image';
+  | 'image'
+  | 'card'
+  | 'bank'
+  | 'hash'
+  | 'cash'
+  | 'target'
+  | 'lock'
+  | 'chevronLeft'
+  | 'copy'
+  | 'truck';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -134,6 +143,60 @@ export const Icon = memo(function Icon({ name, size = 22, color = '#FFFFFF', str
           <Rect x={3} y={3} width={18} height={18} rx={2} />
           <Circle cx={8.5} cy={8.5} r={1.5} />
           <Polyline points="21 15 16 10 5 21" />
+        </>
+      )}
+      {name === 'card' && (
+        <>
+          <Rect x={2} y={5} width={20} height={14} rx={2} />
+          <Path d="M2 10h20" />
+        </>
+      )}
+      {name === 'bank' && (
+        <>
+          <Path d="M3 10l9-6 9 6" />
+          <Path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
+          <Path d="M3 21h18" />
+        </>
+      )}
+      {name === 'hash' && (
+        <>
+          <Path d="M5 9h14M4 15h14" />
+          <Path d="M10 3L8 21M16 3l-2 18" />
+        </>
+      )}
+      {name === 'cash' && (
+        <>
+          <Rect x={2} y={6} width={20} height={12} rx={2} />
+          <Circle cx={12} cy={12} r={2.5} />
+          <Path d="M6 12h.01M18 12h.01" />
+        </>
+      )}
+      {name === 'target' && (
+        <>
+          <Circle cx={12} cy={12} r={7} />
+          <Circle cx={12} cy={12} r={2.5} />
+          <Path d="M12 1v4M12 19v4M1 12h4M19 12h4" />
+        </>
+      )}
+      {name === 'lock' && (
+        <>
+          <Rect x={4} y={11} width={16} height={10} rx={2} />
+          <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </>
+      )}
+      {name === 'chevronLeft' && <Polyline points="15 18 9 12 15 6" />}
+      {name === 'copy' && (
+        <>
+          <Rect x={9} y={9} width={12} height={12} rx={2} />
+          <Path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </>
+      )}
+      {name === 'truck' && (
+        <>
+          <Path d="M1 4h13v12H1z" />
+          <Path d="M14 8h4l4 4v4h-8z" />
+          <Circle cx={5.5} cy={18.5} r={2} />
+          <Circle cx={18.5} cy={18.5} r={2} />
         </>
       )}
     </Svg>

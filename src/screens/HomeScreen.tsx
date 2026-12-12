@@ -16,6 +16,9 @@ import { MomentsRow } from '../components/home/MomentsRow';
 import { PromoBanner } from '../components/home/PromoBanner';
 import { PromoVideoBanner } from '../components/home/PromoVideoBanner';
 import { BagSheet } from '../components/home/BagSheet';
+import { CheckoutFlow } from '../components/checkout/CheckoutFlow';
+import { LocationSheet } from '../components/checkout/LocationSheet';
+import { OrdersScreen } from './OrdersScreen';
 import { GlassTabBar, TAB_BAR_GAP, TAB_BAR_HEIGHT, type TabKey } from '../components/nav/GlassTabBar';
 
 const PAGE_PAD = 20;
@@ -23,7 +26,7 @@ const GRID_GAP = 14;
 const WEB_TOP_FLOOR = 16;
 
 /**
- * Home is the only built page. Every other tab is an empty white page for now.
+ * Home and Orders are built. Browse and Account are empty white pages for now.
  * The root pads the top safe area so content never sits under the status bar or camera cutout.
  */
 export const HomeScreen = memo(function HomeScreen() {
@@ -38,6 +41,9 @@ export const HomeScreen = memo(function HomeScreen() {
   const [category, setCategory] = useState<DrinkCategory>('All');
   const [query, setQuery] = useState('');
   const [bagOpen, setBagOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
 
   // Android needs to know which view sits behind the glass so it can blur it.
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
@@ -87,7 +93,7 @@ export const HomeScreen = memo(function HomeScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.page}>
-              <HomeTopBar bagCount={bagCount} onBag={() => setBagOpen(true)} />
+              <HomeTopBar bagCount={bagCount} onBag={() => setBagOpen(true)} onLocation={() => setLocationOpen(true)} />
               <SearchBar value={query} onChange={setQuery} />
 
               {!searching && <HeroCarousel onCta={onHeroCta} />}
@@ -133,6 +139,8 @@ export const HomeScreen = memo(function HomeScreen() {
               )}
             </View>
           </ScrollView>
+        ) : tab === 'orders' ? (
+          <OrdersScreen openId={openOrderId} onOpenChange={setOpenOrderId} onStartShopping={() => setTab('home')} bottomRoom={bottomRoom} />
         ) : (
           <View style={styles.flex} />
         )}
@@ -141,7 +149,28 @@ export const HomeScreen = memo(function HomeScreen() {
       {/* Outside the blur target so it never tries to blur itself. */}
       <GlassTabBar active={tab} onChange={setTab} blurTarget={blurTarget} />
 
-      <BagSheet visible={bagOpen} onClose={() => setBagOpen(false)} />
+      <BagSheet
+        visible={bagOpen}
+        onClose={() => setBagOpen(false)}
+        onCheckout={() => {
+          setBagOpen(false);
+          setCheckoutOpen(true);
+        }}
+        onChangeLocation={() => {
+          setBagOpen(false);
+          setLocationOpen(true);
+        }}
+      />
+      <LocationSheet visible={locationOpen} onClose={() => setLocationOpen(false)} />
+      <CheckoutFlow
+        visible={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        onTrack={(id) => {
+          setCheckoutOpen(false);
+          setTab('orders');
+          setOpenOrderId(id);
+        }}
+      />
     </View>
   );
 });

@@ -41,9 +41,19 @@ White and Pepsi blue home screen, red only as small touches: logo and bag, deliv
 
 Safe area: the root pads the top inset (with a 16px floor on web), so nothing sits under the status bar or camera cutout. `GlassTabBar` floats above the bottom inset and the scroll content leaves room for it. The status bar turns dark on home (`App.tsx`).
 
-`GlassTabBar` is a light frosted bar built on `expo-blur`. On Android the content behind it is wrapped in `BlurTargetView`. Tabs live in `TABS` in `GlassTabBar.tsx`: Home, Browse, Orders, Account. Only Home is built, the other three are empty pages for now.
+`GlassTabBar` is a light frosted bar built on `expo-blur`. On Android the content behind it is wrapped in `BlurTargetView`. Tabs live in `TABS` in `GlassTabBar.tsx`: Home, Browse, Orders, Account. Home and Orders are built. Browse and Account are empty pages for now.
 
 All home copy, prices, slides and media live in `src/content/home.ts`. Anything without an `image` shows a blank `MediaPlaceholder`.
 
+## Checkout and orders
+Bag, then Proceed to checkout, then Order placed, recorded in the Orders tab.
+
+- `LocationPicker` (search, current location, pinned map, rider landmark) opens from the home delivery row, the bag, and checkout. The choice is saved in `locationStore`.
+- `CheckoutFlow` reviews address and payment method (card, bank transfer, USSD, pay on delivery). Card goes to card details, then a 6 digit code. Transfer and USSD show pay instructions. Every path ends on Order placed.
+- `orderStore` saves each order on the device. `OrdersScreen` lists them with a tracking sheet. Until a backend sends status, the stage follows the clock (`stageIndexFor`).
+- Delivery is free from ₦3,000, otherwise ₦500 (`content/checkout.ts`).
+
+Demo placeholders to replace when the backend lands: the map is drawn art (`MapArt`), places are a fixed list, the code step accepts any 6 digits, and transfer and USSD details are sample values. Card numbers are never stored. Use the payment provider's hosted fields (Paystack, Flutterwave) instead of collecting cards ourselves.
+
 ## Roadmap
-Loading, Onboarding, Auth (done), Home screen (done), then product detail, checkout and orders. Stages live in `useAppStore`.
+Loading, Onboarding, Auth (done), Home screen (done), then product detail. Checkout and orders (done). Stages live in `useAppStore`.

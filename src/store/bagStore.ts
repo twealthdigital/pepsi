@@ -3,20 +3,16 @@ import { COLD_DRINKS } from '../content/home';
 
 type BagState = {
   items: Record<string, number>;
-  lastOrderCode: string | null;
   addItem: (id: string) => void;
   removeItem: (id: string) => void;
   clearBag: () => void;
-  placeOrder: () => void;
 };
 
 export const useBagStore = create<BagState>((set) => ({
   items: {},
-  lastOrderCode: null,
   addItem: (id) =>
     set((s) => ({
       items: { ...s.items, [id]: (s.items[id] ?? 0) + 1 },
-      lastOrderCode: null,
     })),
   removeItem: (id) =>
     set((s) => {
@@ -29,11 +25,6 @@ export const useBagStore = create<BagState>((set) => ({
       return { items: { ...s.items, [id]: current - 1 } };
     }),
   clearBag: () => set({ items: {} }),
-  placeOrder: () =>
-    set(() => {
-      const code = `PEP-${Math.floor(1000 + Math.random() * 9000)}`;
-      return { items: {}, lastOrderCode: code };
-    }),
 }));
 
 export function getBagCount(items: Record<string, number>): number {

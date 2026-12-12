@@ -2,9 +2,6 @@ import type { ImageSource } from 'expo-image';
 import type { VideoSource } from 'expo-video';
 import type { SlideMedia } from './onboarding';
 
-/** Placeholder address and ETA for the delivery row. Wire to real data later. */
-export const DELIVERY = { address: 'Lekki Phase 1, Lagos', eta: '20 min' } as const;
-
 export type DrinkCategory = 'All' | 'Cans' | 'Bottle' | 'Plastic' | 'Crates' | 'Pack';
 
 export const DRINK_CATEGORIES: readonly DrinkCategory[] = ['All', 'Cans', 'Bottle', 'Plastic', 'Crates', 'Pack'];
