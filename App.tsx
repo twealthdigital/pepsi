@@ -10,6 +10,7 @@ import { LoadingScreen } from './src/screens/LoadingScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { BubbleHandoff } from './src/components/loading/BubbleHandoff';
 import { authExit } from './src/store/transition';
 import { useAuthStore } from './src/store/authStore';
 import { colors } from './src/theme/colors';
@@ -21,6 +22,11 @@ export default function App() {
   const { width } = useWindowDimensions();
   const stage = useAppStore((s) => s.stage);
   const setStage = useAppStore((s) => s.setStage);
+  const handoff = useAppStore((s) => s.handoff);
+  const setHandoff = useAppStore((s) => s.setHandoff);
+  // Google / Apple sign in: the white cover is fully on, so home can mount underneath. No slide, the wave reveals it.
+  const onCovered = useCallback(() => setStage('home'), [setStage]);
+  const onHandoffDone = useCallback(() => setHandoff(false), [setHandoff]);
   // Every start, reload included, plays the load screen first. The session is memory only, so nobody is signed in
   // at this point and the load screen goes on to onboarding.
   const onLoaded = useCallback(
@@ -52,7 +58,11 @@ export default function App() {
   }, [hydrated, ready, user]);
 
   useEffect(() => {
-    if (stage === 'home') {
+    if (stage === 'home' && useAppStore.getState().handoff) {
+      // The cover is hiding the auth page. Drop it where it is and leave home exactly in place for the wave.
+      authExit.value = 1;
+      setAuthGone(true);
+    } else if (stage === 'home') {
       authExit.value = withTiming(1, { duration: EXIT_MS, easing: Easing.bezier(0.5, 0, 0.2, 1) }, (finished) => {
         if (finished) scheduleOnRN(setAuthGone, true);
       });
@@ -76,7 +86,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={stage === 'home' ? 'dark' : 'light'} />
+      <StatusBar style={stage === 'home' || handoff ? 'dark' : 'light'} />
       {/* A saved session keeps home warm under the loader, so the wipe lands right on it. */}
       {(stage === 'home' || (stage === 'loading' && !!user)) && (
         <Animated.View style={[StyleSheet.absoluteFill, homeStyle]}>
@@ -93,6 +103,7 @@ export default function App() {
         <OnboardingScreen ready={stage !== 'loading'} leaving={stage === 'auth'} onLeft={onOnboardingLeft} />
       )}
       {stage === 'loading' && <LoadingScreen onDone={onLoaded} />}
+      {handoff && <BubbleHandoff onCovered={onCovered} onDone={onHandoffDone} />}
     </SafeAreaProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
@@ -7,7 +7,12 @@ import { fonts } from '../../theme/typography';
 
 export type SocialProvider = 'google' | 'apple';
 
-type Props = { onPress: (provider: SocialProvider) => void; disabled?: boolean };
+type Props = {
+  onPress: (provider: SocialProvider) => void;
+  disabled?: boolean;
+  /** The provider being signed in with. Its icon turns into a rolling spinner and the other button dims. */
+  loadingProvider?: SocialProvider | null;
+};
 
 const GoogleG = memo(function GoogleG() {
   return (
@@ -32,7 +37,7 @@ const AppleLogo = memo(function AppleLogo() {
 });
 
 /** Divider plus Google and Apple buttons side by side. */
-export const SocialButtons = memo(function SocialButtons({ onPress, disabled }: Props) {
+export const SocialButtons = memo(function SocialButtons({ onPress, disabled, loadingProvider = null }: Props) {
   const press = (p: SocialProvider) => {
     if (disabled) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -52,18 +57,18 @@ export const SocialButtons = memo(function SocialButtons({ onPress, disabled }: 
           accessibilityRole="button"
           accessibilityLabel="Continue with Google"
           onPress={() => press('google')}
-          style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.btn, pressed && styles.pressed, loadingProvider === 'apple' && styles.dimmed]}
         >
-          <GoogleG />
+          {loadingProvider === 'google' ? <ActivityIndicator size="small" color={colors.blue} /> : <GoogleG />}
           <Text style={styles.label}>Google</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Continue with Apple"
           onPress={() => press('apple')}
-          style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.btn, pressed && styles.pressed, loadingProvider === 'google' && styles.dimmed]}
         >
-          <AppleLogo />
+          {loadingProvider === 'apple' ? <ActivityIndicator size="small" color={colors.blue} /> : <AppleLogo />}
           <Text style={styles.label}>Apple</Text>
         </Pressable>
       </View>
@@ -90,5 +95,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  dimmed: { opacity: 0.45 },
   label: { fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.black },
 });

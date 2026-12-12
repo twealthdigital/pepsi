@@ -9,6 +9,7 @@ import { onboardingSlides } from '../content/onboarding';
 import { useAppStore } from '../store/appStore';
 import { nameFromEmail, useAuthStore } from '../store/authStore';
 import { authExit } from '../store/transition';
+import { HANDOFF } from '../content/handoff';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { MediaFill } from '../components/media/MediaFill';
 import { Logo } from '../components/ui/Logo';
@@ -42,6 +43,7 @@ export const AuthScreen = memo(function AuthScreen() {
   const { kb, fullHeight } = useKeyboardInset();
   const insets = useSafeAreaInsets();
   const setStage = useAppStore((s) => s.setStage);
+  const setHandoff = useAppStore((s) => s.setHandoff);
   const signIn = useAuthStore((s) => s.signIn);
 
   const [mode, setMode] = useState<Mode>('signin');
@@ -51,6 +53,7 @@ export const AuthScreen = memo(function AuthScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
@@ -109,14 +112,20 @@ export const AuthScreen = memo(function AuthScreen() {
     }, VERIFY_MS);
   }, [mode, name, email, password, loading, leaving, setStage, signIn]);
 
-  // Social sign in skips the form and the verify wait. It goes straight to home, same slide off as the form.
+  // Social sign in skips the form. The tapped button rolls a spinner, then a white cover fades in with the
+  // breathing logo, then a bubble wave climbs from the bottom and reveals home in place (see BubbleHandoff).
   const socialSignIn = useCallback((provider: SocialProvider) => {
     if (loading || leaving) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setLeaving(true);
-    signIn(SOCIAL_USER[provider]);
-    setStage('home');
-  }, [loading, leaving, setStage, signIn]);
+    setSocialLoading(provider);
+    // No real Google or Apple request yet. Swap this timer for the provider sign in, then start the handoff on success.
+    timer.current = setTimeout(() => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      signIn(SOCIAL_USER[provider]);
+      setHandoff(true);
+    }, HANDOFF.spinner);
+  }, [loading, leaving, setHandoff, signIn]);
 
   return (
     <View style={[styles.root, { height: fullHeight }]}>
@@ -207,7 +216,7 @@ export const AuthScreen = memo(function AuthScreen() {
               </Reveal>
 
               <Reveal active delay={AUTH_ENTER_DELAY + 320} distance={30}>
-                <SocialButtons onPress={socialSignIn} disabled={loading || leaving} />
+                <SocialButtons onPress={socialSignIn} disabled={loading || leaving} loadingProvider={socialLoading} />
               </Reveal>
 
               <Animated.View entering={FadeIn.delay(AUTH_ENTER_DELAY + 400)} style={styles.footer}>
