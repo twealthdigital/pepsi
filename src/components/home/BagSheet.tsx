@@ -1,6 +1,6 @@
-import { memo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { memo, useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
@@ -10,14 +10,14 @@ import { ETA_LABEL, FREE_DELIVERY_FROM, deliveryFee } from '../../content/checko
 import { getBagCount, getBagSubtotal, useBagStore } from '../../store/bagStore';
 import { useLocationStore } from '../../store/locationStore';
 import { Icon } from '../ui/Icon';
+import { RaiseSheet } from '../ui/RaiseSheet';
+import { LocationPicker } from '../checkout/LocationPicker';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
   /** Closes the bag and opens checkout. */
   onCheckout: () => void;
-  /** Opens the delivery location sheet. */
-  onChangeLocation: () => void;
 };
 
 type Line = { drink: ColdDrink; qty: number };
@@ -55,11 +55,18 @@ const PaneHeader = memo(function PaneHeader({ title, count, onClose }: { title: 
 });
 
 /**
- * Bottom sheet bag. Review what is in it, check where it is going, then head to checkout.
+ * Bottom sheet bag. Review what is in it, check where it is going (changing it swaps the sheet's content to the
+ * location picker and grows the sheet to fit), then head to checkout.
  * Paying and the order confirmation live in the checkout flow.
  */
-export const BagSheet = memo(function BagSheet({ visible, onClose, onCheckout, onChangeLocation }: Props) {
-  const insets = useSafeAreaInsets();
+export const BagSheet = memo(function BagSheet({ visible, onClose, onCheckout }: Props) {
+  const [view, setView] = useState<'bag' | 'location'>('bag');
+  // Once the sheet has dropped away, the next open starts on the bag again.
+  useEffect(() => {
+    if (visible) return;
+    const t = setTimeout(() => setView('bag'), 450);
+    return () => clearTimeout(t);
+  }, [visible]);
   const { height: winH } = useWindowDimensions();
   const items = useBagStore((s) => s.items);
   const addItem = useBagStore((s) => s.addItem);
@@ -77,11 +84,12 @@ export const BagSheet = memo(function BagSheet({ visible, onClose, onCheckout, o
   const listMax = Math.round(winH * 0.34);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close bag" />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) - 2 }]}>
-          <View style={styles.handle} />
+    <RaiseSheet visible={visible} onClose={onClose} asModal>
+      <Animated.View key={view} entering={FadeIn.duration(220)} style={styles.pane}>
+        {view === 'location' ? (
+          <LocationPicker onClose={() => setView('bag')} onConfirm={() => setView('bag')} />
+        ) : (
+          <>
           <PaneHeader title="Your bag" count={count} onClose={onClose} />
 
           {empty ? (
@@ -141,7 +149,7 @@ export const BagSheet = memo(function BagSheet({ visible, onClose, onCheckout, o
                 ))}
               </ScrollView>
 
-              <Pressable accessibilityRole="button" accessibilityLabel="Change delivery location" onPress={onChangeLocation} style={styles.deliver}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Change delivery location" onPress={() => setView('location')} style={styles.deliver}>
                 <View style={styles.deliverIcon}>
                   <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
                 </View>
@@ -194,26 +202,15 @@ export const BagSheet = memo(function BagSheet({ visible, onClose, onCheckout, o
               </Pressable>
             </>
           )}
-        </View>
-      </View>
-    </Modal>
+          </>
+        )}
+      </Animated.View>
+    </RaiseSheet>
   );
 });
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10, 10, 16, 0.55)', justifyContent: 'flex-end' },
-  sheet: {
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    maxHeight: '90%',
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingHorizontal: SHEET_PAD,
-    paddingTop: 10,
-  },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: 14 },
+  pane: { flexShrink: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   title: { fontFamily: fonts.display, fontSize: 26, color: colors.black, includeFontPadding: false },
   count: { fontFamily: fonts.body, fontSize: 13, color: colors.slate, marginTop: 2 },

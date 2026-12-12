@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
@@ -60,6 +61,7 @@ export const LocationPicker = memo(function LocationPicker({ onClose, onConfirm 
         </Pressable>
       </View>
 
+      <Animated.View key={step} entering={FadeIn.duration(220)} style={styles.stepWrap}>
       {step === 'search' ? (
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
           <View style={styles.search}>
@@ -149,6 +151,7 @@ export const LocationPicker = memo(function LocationPicker({ onClose, onConfirm 
           </Pressable>
         </ScrollView>
       )}
+      </Animated.View>
     </View>
   );
 });
@@ -156,6 +159,7 @@ export const LocationPicker = memo(function LocationPicker({ onClose, onConfirm 
 const styles = StyleSheet.create({
   wrap: { flexShrink: 1 },
   flex: { flex: 1 },
+  stepWrap: { flexShrink: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   title: { fontFamily: fonts.display, fontSize: 24, color: colors.black, includeFontPadding: false },
   closeBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.ice, alignItems: 'center', justifyContent: 'center' },

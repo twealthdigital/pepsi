@@ -1,12 +1,12 @@
-import { memo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { memo, useRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { formatNaira } from '../../content/home';
 import { ETA_LABEL, ORDER_STAGES, PAY_LABEL, formatDate } from '../../content/checkout';
 import { stageIndexFor, type Order } from '../../store/orderStore';
 import { Icon } from '../ui/Icon';
+import { RaiseSheet } from '../ui/RaiseSheet';
 
 type Props = { order: Order | null; now: number; onClose: () => void };
 
@@ -16,17 +16,17 @@ export function paymentNote(o: Order): string {
 }
 
 /** Bottom sheet with the live stage of one order, what is in it and where it is going. */
-export const OrderDetail = memo(function OrderDetail({ order, now, onClose }: Props) {
-  const insets = useSafeAreaInsets();
+export const OrderDetail = memo(function OrderDetail({ order: openOrder, now, onClose }: Props) {
+  // Keeps the order on screen while the sheet drops away.
+  const last = useRef<Order | null>(null);
+  if (openOrder) last.current = openOrder;
+  const order = openOrder ?? last.current;
   const stage = order ? stageIndexFor(order, now) : 0;
 
   return (
-    <Modal visible={!!order} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close order" />
-        {order && (
-          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-            <View style={styles.handle} />
+    <RaiseSheet visible={!!openOrder} onClose={onClose} asModal>
+      {order && (
+          <View>
             <View style={styles.head}>
               <View>
                 <Text style={styles.title}>#{order.code}</Text>
@@ -102,16 +102,12 @@ export const OrderDetail = memo(function OrderDetail({ order, now, onClose }: Pr
               </View>
             </ScrollView>
           </View>
-        )}
-      </View>
-    </Modal>
+      )}
+    </RaiseSheet>
   );
 });
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10, 10, 16, 0.55)', justifyContent: 'flex-end' },
-  sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '90%', backgroundColor: colors.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 20, paddingTop: 10 },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: 14 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   title: { fontFamily: fonts.display, fontSize: 24, color: colors.black, includeFontPadding: false },
   sub: { fontFamily: fonts.body, fontSize: 12, color: colors.slate },

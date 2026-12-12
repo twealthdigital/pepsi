@@ -1,19 +1,12 @@
-import { memo, useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { COLD_DRINKS, formatNaira } from '../../content/home';
-import {
-  BANKS,
-  ETA_LABEL,
-  PAY_METHODS,
-  TRANSFER_ACCOUNT,
-  deliveryFee,
-  type PayMethod,
-} from '../../content/checkout';
+import { ETA_LABEL, PAY_METHODS, deliveryFee, type PayMethod } from '../../content/checkout';
 import { getBagCount, getBagSubtotal, useBagStore } from '../../store/bagStore';
 import { useLocationStore } from '../../store/locationStore';
 import { useOrderStore, type Order } from '../../store/orderStore';
@@ -21,9 +14,18 @@ import { Icon } from '../ui/Icon';
 import { MapArt } from './MapArt';
 import { LocationPicker } from './LocationPicker';
 import { CardStep, OtpStep } from './PaymentSteps';
+import { TransferSheet, UssdSheet } from './InfoSheets';
+import { OrderMark } from './OrderMark';
+import { RaiseSheet } from '../ui/RaiseSheet';
 import { Cta, StepHeader, s as shared } from './shared';
 
-type Step = 'review' | 'card' | 'otp' | 'transfer' | 'ussd' | 'done';
+type Step = 'review' | 'done';
+type SheetKind = 'location' | 'card' | 'otp' | 'transfer' | 'ussd';
+
+/** How long the ring spins before the check shows. */
+const MARK_MS = 1700;
+/** Lets the payment sheet finish dropping before the confirmation page takes over. */
+const SHEET_CLOSE_MS = 340;
 
 type Props = {
   visible: boolean;
@@ -48,18 +50,34 @@ export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTra
 
   const [step, setStep] = useState<Step>('review');
   const [method, setMethod] = useState<PayMethod>('card');
-  const [bank, setBank] = useState(BANKS[0]!.code);
-  const [pickingPlace, setPickingPlace] = useState(false);
+  const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [placed, setPlaced] = useState<Order | null>(null);
+  const [markReady, setMarkReady] = useState(false);
+  // Keeps showing the last sheet's content while the sheet drops away.
+  const lastSheet = useRef<SheetKind>('card');
+  if (sheet) lastSheet.current = sheet;
+  const sheetContent = sheet ?? lastSheet.current;
 
   // Every time checkout opens it starts fresh on the review step.
   useEffect(() => {
     if (visible) {
       setStep('review');
-      setPickingPlace(false);
+      setSheet(null);
       setPlaced(null);
+      setMarkReady(false);
     }
   }, [visible]);
+
+  // The ring spins first, then the check pops in and the buttons come alive.
+  useEffect(() => {
+    if (step !== 'done') return;
+    setMarkReady(false);
+    const t = setTimeout(() => {
+      setMarkReady(true);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }, MARK_MS);
+    return () => clearTimeout(t);
+  }, [step]);
 
   const lines = useMemo(
     () => COLD_DRINKS.filter((d) => (items[d.id] ?? 0) > 0).map((drink) => ({ drink, qty: items[drink.id] ?? 0 })),
@@ -75,7 +93,6 @@ export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTra
 
   const finish = (paid: boolean) => {
     if (lines.length === 0) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     const order = addOrder({
       lines: lines.map(({ drink, qty }) => ({ id: drink.id, name: drink.name, size: drink.size, price: drink.price, qty })),
       subtotal,
@@ -90,23 +107,25 @@ export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTra
     setStep('done');
   };
 
+  const closeSheet = () => setSheet(null);
+
   const pay = () => {
-    if (method === 'card') setStep('card');
-    else if (method === 'transfer') setStep('transfer');
-    else if (method === 'ussd') setStep('ussd');
-    else finish(false);
+    if (method === 'cash') finish(false);
+    else setSheet(method);
   };
 
-  const backToReview = () => setStep('review');
-  const ussdCode = `*${bank}*000*${total}#`;
+  /** Drops the payment sheet, then records the order and shows the confirmation. */
+  const completeFrom = (paid: boolean) => {
+    setSheet(null);
+    setTimeout(() => finish(paid), SHEET_CLOSE_MS);
+  };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={step === 'done' ? onClose : backToReview}>
+    <Modal visible={visible} animationType="slide" onRequestClose={sheet ? closeSheet : onClose}>
       <View style={[styles.root, { paddingTop: Math.max(insets.top, 12), paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.col}>
-          <Animated.View key={step} entering={step === 'review' ? FadeIn.duration(160) : SlideInRight.duration(260)} style={styles.flex}>
-            {step === 'review' && (
-              <View style={styles.flex}>
+        <View style={styles.col}>
+          {step === 'review' && (
+            <View style={styles.flex}>
                 <StepHeader title="Checkout" onBack={onClose} />
                 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
                   <Text style={styles.section}>Delivery address</Text>
@@ -127,7 +146,7 @@ export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTra
                           <Text style={styles.eta}>Arrives in {ETA_LABEL}</Text>
                         </View>
                       </View>
-                      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setPickingPlace(true)}>
+                      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setSheet('location')}>
                         <Text style={styles.change}>Change</Text>
                       </Pressable>
                     </View>
@@ -184,89 +203,53 @@ export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTra
               </View>
             )}
 
-            {step === 'card' && <CardStep total={total} onBack={backToReview} onSubmit={() => setStep('otp')} />}
-            {step === 'otp' && <OtpStep total={total} onBack={() => setStep('card')} onVerified={() => finish(true)} />}
-
-            {step === 'transfer' && (
-              <View style={styles.flex}>
-                <StepHeader title="Bank transfer" onBack={backToReview} />
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-                  <Text style={styles.help}>Send exactly {formatNaira(total)} from your bank app to this account. We start packing once it lands.</Text>
-                  <View style={styles.detail}>
-                    <Detail label="Bank" value={TRANSFER_ACCOUNT.bank} />
-                    <Detail label="Account number" value={TRANSFER_ACCOUNT.number} big />
-                    <Detail label="Account name" value={TRANSFER_ACCOUNT.name} />
-                    <Detail label="Amount" value={formatNaira(total)} big />
-                  </View>
-                </ScrollView>
-                <Cta label="I have sent the money" onPress={() => finish(false)} />
-              </View>
-            )}
-
-            {step === 'ussd' && (
-              <View style={styles.flex}>
-                <StepHeader title="Pay with USSD" onBack={backToReview} />
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-                  <Text style={styles.help}>Pick your bank, then dial the code from the phone number linked to your account.</Text>
-                  <View style={styles.bankRow}>
-                    {BANKS.map((b) => {
-                      const on = b.code === bank;
-                      return (
-                        <Pressable key={b.code} accessibilityRole="button" onPress={() => setBank(b.code)} style={[styles.bankChip, on && styles.bankChipOn]}>
-                          <Text style={[styles.bankText, on && { color: colors.white }]}>{b.name}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                  <View style={styles.dial}>
-                    <Text style={styles.dialLabel}>Dial</Text>
-                    <Text selectable style={styles.dialCode}>
-                      {ussdCode}
+          {step === 'done' && placed && (
+            <Animated.View entering={FadeIn.duration(240)} style={styles.flex}>
+              <View style={styles.doneBody}>
+                <OrderMark ready={markReady} />
+                <Text style={styles.doneTitle}>{markReady ? 'Order placed' : 'Placing your order'}</Text>
+                {markReady ? (
+                  <Animated.View entering={FadeIn.duration(260)} style={styles.doneDetails}>
+                    <Text style={styles.doneSub}>
+                      {placed.method === 'cash'
+                        ? `Have ${formatNaira(placed.total)} ready for the rider.`
+                        : placed.paid
+                          ? 'Payment received. Your Pepsi is on its way.'
+                          : 'We are confirming your payment. Your Pepsi is next.'}
                     </Text>
-                    <Text style={styles.sub}>to pay {formatNaira(total)}</Text>
-                  </View>
-                </ScrollView>
-                <Cta label="I have paid" onPress={() => finish(false)} />
+                    <View style={styles.doneChip}>
+                      <Icon name="clock" size={14} color={colors.blue} strokeWidth={2.4} />
+                      <Text style={styles.doneChipText}>Arrives in {ETA_LABEL} · #{placed.code}</Text>
+                    </View>
+                  </Animated.View>
+                ) : (
+                  <View style={styles.doneDetails} />
+                )}
               </View>
-            )}
+              <Cta label="Track my order" disabled={!markReady} onPress={() => onTrack(placed.id)} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !markReady }}
+                disabled={!markReady}
+                onPress={onClose}
+                hitSlop={8}
+                style={[styles.keep, !markReady && styles.keepOff]}
+              >
+                <Text style={styles.keepText}>Keep shopping</Text>
+              </Pressable>
+            </Animated.View>
+          )}
+        </View>
 
-            {step === 'done' && placed && (
-              <View style={styles.flex}>
-                <View style={styles.doneBody}>
-                  <View style={styles.badge}>
-                    <Icon name="check" size={34} color={colors.white} strokeWidth={3} />
-                  </View>
-                  <Text style={styles.doneTitle}>Order placed</Text>
-                  <Text style={styles.doneSub}>
-                    {placed.method === 'cash'
-                      ? `Have ${formatNaira(shownTotal)} ready for the rider.`
-                      : placed.paid
-                        ? 'Payment received. Your Pepsi is on its way.'
-                        : 'We are confirming your payment. Your Pepsi is next.'}
-                  </Text>
-                  <View style={styles.doneChip}>
-                    <Icon name="clock" size={14} color={colors.blue} strokeWidth={2.4} />
-                    <Text style={styles.doneChipText}>Arrives in {ETA_LABEL} · #{placed.code}</Text>
-                  </View>
-                </View>
-                <Cta label="Track my order" onPress={() => onTrack(placed.id)} />
-                <Pressable accessibilityRole="button" onPress={onClose} hitSlop={8} style={styles.keep}>
-                  <Text style={styles.keepText}>Keep shopping</Text>
-                </Pressable>
-              </View>
-            )}
+        <RaiseSheet visible={sheet !== null} onClose={closeSheet}>
+          <Animated.View key={sheetContent} entering={FadeIn.duration(220)}>
+            {sheetContent === 'location' && <LocationPicker onClose={closeSheet} onConfirm={closeSheet} />}
+            {sheetContent === 'card' && <CardStep total={total} onClose={closeSheet} onSubmit={() => setSheet('otp')} />}
+            {sheetContent === 'otp' && <OtpStep total={total} onBack={() => setSheet('card')} onClose={closeSheet} onVerified={() => completeFrom(true)} />}
+            {sheetContent === 'transfer' && <TransferSheet total={total} onClose={closeSheet} onPaid={() => completeFrom(false)} />}
+            {sheetContent === 'ussd' && <UssdSheet total={total} onClose={closeSheet} onPaid={() => completeFrom(false)} />}
           </Animated.View>
-        </KeyboardAvoidingView>
-
-        {pickingPlace && (
-          <View style={styles.overlay}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={() => setPickingPlace(false)} accessibilityLabel="Close" />
-            <View style={[styles.pickSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-              <View style={styles.handle} />
-              <LocationPicker onClose={() => setPickingPlace(false)} onConfirm={() => setPickingPlace(false)} />
-            </View>
-          </View>
-        )}
+        </RaiseSheet>
       </View>
     </Modal>
   );
@@ -277,17 +260,6 @@ function Row({ label, value, blue }: { label: string; value: string; blue?: bool
     <View style={styles.sumRow}>
       <Text style={styles.sumLabel}>{label}</Text>
       <Text style={[styles.sumValue, blue && { color: colors.blue }]}>{value}</Text>
-    </View>
-  );
-}
-
-function Detail({ label, value, big }: { label: string; value: string; big?: boolean }) {
-  return (
-    <View style={styles.detailRow}>
-      <Text style={styles.sub}>{label}</Text>
-      <Text selectable style={big ? styles.detailBig : styles.detailValue}>
-        {value}
-      </Text>
     </View>
   );
 }
@@ -329,29 +301,15 @@ const styles = StyleSheet.create({
   payBtn: { height: 56, paddingHorizontal: 28, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   payLabel: { fontFamily: fonts.bodyStrong, fontSize: 16, color: colors.blue },
 
-  help: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.slate, marginTop: 4 },
-  detail: { borderRadius: 24, backgroundColor: colors.ice, padding: 16, gap: 14 },
-  detailRow: { gap: 2 },
-  detailValue: { fontFamily: fonts.bodyStrong, fontSize: 16, color: colors.black },
-  detailBig: { fontFamily: fonts.display, fontSize: 24, color: colors.blue, includeFontPadding: false },
-  bankRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  bankChip: { height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: colors.ice, alignItems: 'center', justifyContent: 'center' },
-  bankChipOn: { backgroundColor: colors.blue },
-  bankText: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.black },
-  dial: { alignItems: 'center', gap: 6, padding: 22, borderRadius: 24, backgroundColor: colors.ice },
-  dialLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.slate },
-  dialCode: { fontFamily: fonts.display, fontSize: 28, color: colors.blue, includeFontPadding: false },
 
   doneBody: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  badge: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  doneDetails: { alignItems: 'center', gap: 14, minHeight: 96 },
   doneTitle: { fontFamily: fonts.display, fontSize: 28, color: colors.black, includeFontPadding: false },
   doneSub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.slate, textAlign: 'center', maxWidth: 300 },
-  doneChip: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: colors.ice, marginTop: 6 },
+  doneChip: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: colors.ice },
   doneChipText: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.black },
   keep: { alignSelf: 'center', paddingVertical: 14 },
+  keepOff: { opacity: 0.35 },
   keepText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: colors.slate },
 
-  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(10, 10, 16, 0.55)', justifyContent: 'flex-end', alignItems: 'center' },
-  pickSheet: { width: '100%', maxWidth: MAX_W, maxHeight: '90%', backgroundColor: colors.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 20, paddingTop: 10 },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: 14 },
 });

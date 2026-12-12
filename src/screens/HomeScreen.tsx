@@ -156,10 +156,6 @@ export const HomeScreen = memo(function HomeScreen() {
           setBagOpen(false);
           setCheckoutOpen(true);
         }}
-        onChangeLocation={() => {
-          setBagOpen(false);
-          setLocationOpen(true);
-        }}
       />
       <LocationSheet visible={locationOpen} onClose={() => setLocationOpen(false)} />
       <CheckoutFlow
