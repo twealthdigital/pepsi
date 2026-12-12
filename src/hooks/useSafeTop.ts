@@ -15,6 +15,6 @@ const WEB_FLOOR = 54;
  */
 export function useSafeTop(): number {
   const insets = useSafeAreaInsets();
-  const floor = Platform.OS === 'web' ? WEB_FLOOR : Platform.OS === 'android' ? Math.max(StatusBar.currentHeight ?? 0, 18) : 0;
+  const floor = Platform.OS === 'web' ? WEB_FLOOR : Platform.OS === 'android' ? Math.max((StatusBar.currentHeight ?? 0) - 8, 12) : 0;
   return Math.max(insets.top, floor) + BREATHING;
 }
