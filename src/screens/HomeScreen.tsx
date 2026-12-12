@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSafeTop } from '../hooks/useSafeTop';
 import { BlurTargetView } from 'expo-blur';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { useBagStore } from '../store/bagStore';
@@ -42,7 +43,19 @@ export const HomeScreen = memo(function HomeScreen() {
   const addItem = useBagStore((s) => s.addItem);
   const removeItem = useBagStore((s) => s.removeItem);
 
-  const [tab, setTab] = useState<TabKey>('home');
+  const [tab, setTabRaw] = useState<TabKey>('home');
+  // Each page eases in (fade plus a short rise) instead of appearing in a snap.
+  const pageIn = useSharedValue(1);
+  const pageStyle = useAnimatedStyle(() => ({ opacity: pageIn.value, transform: [{ translateY: (1 - pageIn.value) * 14 }] }));
+  const setTab = useCallback((t: TabKey) => {
+    setTabRaw((cur) => {
+      if (cur !== t) {
+        pageIn.value = 0;
+        pageIn.value = withTiming(1, { duration: 380, easing: Easing.bezier(0.22, 1, 0.36, 1) });
+      }
+      return t;
+    });
+  }, [pageIn]);
   const [category, setCategory] = useState<DrinkCategory>('All');
   const [query, setQuery] = useState('');
   const [bagOpen, setBagOpen] = useState(false);
@@ -102,6 +115,7 @@ export const HomeScreen = memo(function HomeScreen() {
   return (
     <View style={[styles.root, { paddingTop: topPad }]}>
       <BlurTargetView ref={blurTarget} style={styles.flex}>
+        <Animated.View style={[styles.flex, pageStyle]}>
         {tab === 'home' ? (
           <ScrollView
             ref={scrollRef}
@@ -172,6 +186,7 @@ export const HomeScreen = memo(function HomeScreen() {
         ) : (
           <View style={styles.flex} />
         )}
+        </Animated.View>
       </BlurTargetView>
 
       {/* Fixed header for Home, Browse and Orders. Slides down on scroll down, tucks away on scroll up. */}

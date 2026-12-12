@@ -24,7 +24,6 @@ type Props = {
 
 const SHARE = 0.7;
 const MAX_W = 440;
-const HANDLE = 40;
 const OPEN_MS = 380;
 const CLOSE_MS = 320;
 
@@ -60,10 +59,9 @@ const Row = memo(function Row({ icon, iconColor = colors.blue, title, sub, last,
 });
 
 /**
- * Account side panel. It sits on the left edge with a round arrow straddling its right edge, half on the panel and
- * half outside it. Closed, the panel is off screen and only the outer half of the arrow peeks in at the screen edge.
- * The arrow slides it out and back, and so does a tap on the dimmed page. It covers 70% of the screen (capped on
- * wide screens) and is drawn above the tab bar.
+ * Account side panel. It sits off screen on the left with nothing sticking out. The Account tab slides it in, and a tap
+ * on the dimmed page or Android back slides it out. It covers 70% of the screen (capped on wide screens) and is drawn
+ * above the tab bar.
  */
 export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, onOrders, onLocation }: Props) {
   const insets = useSafeAreaInsets();
@@ -95,14 +93,9 @@ export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, o
 
   const panelStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -(1 - p.value) * panelW }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: p.value }));
-  const arrowStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${p.value * 180}deg` }] }));
 
   const name = user?.name ?? 'Guest';
   const firstName = name.split(/\s+/)[0] || 'Guest';
-  const toggle = () => {
-    Haptics.selectionAsync().catch(() => {});
-    onOpenChange(!open);
-  };
   const then = (fn: () => void) => () => {
     onOpenChange(false);
     fn();
@@ -185,17 +178,6 @@ export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, o
           </View>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={open ? 'Close account panel' : 'Open account panel'}
-          hitSlop={10}
-          onPress={toggle}
-          style={styles.handle}
-        >
-          <Animated.View style={arrowStyle}>
-            <Icon name="chevronRight" size={20} color={colors.blue} strokeWidth={2.8} />
-          </Animated.View>
-        </Pressable>
       </Animated.View>
     </View>
   );
@@ -220,26 +202,6 @@ const styles = StyleSheet.create({
   },
   clip: { flex: 1, overflow: 'hidden', borderTopRightRadius: 32, borderBottomRightRadius: 32 },
   watermark: { position: 'absolute', right: -60 },
-  // Centered on the panel's right edge: half on the panel, half outside it.
-  handle: {
-    position: 'absolute',
-    right: -HANDLE / 2,
-    top: '50%',
-    marginTop: -HANDLE / 2,
-    width: HANDLE,
-    height: HANDLE,
-    borderRadius: HANDLE / 2,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.black,
-    shadowOpacity: 0.16,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 18,
-  },
   hero: {
     backgroundColor: colors.blue,
     paddingHorizontal: 20,
