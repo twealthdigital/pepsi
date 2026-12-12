@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../../hooks/useSafeTop';
 import { colors } from '../../theme/colors';
 import { easings } from '../../theme/motion';
 import { useKeyboardInset } from '../../hooks/useKeyboardInset';
@@ -32,7 +33,10 @@ export const RaiseSheet = memo(function RaiseSheet({ visible, onClose, children,
   const p = useSharedValue(0);
   const h = useSharedValue(0);
   const measured = useRef(false);
-  const maxH = Math.max(320, Math.round((fullHeight - kb) * 0.9));
+  const safeTop = useSafeTop();
+  // Never taller than the room under the status bar, so a tall sheet cannot ride up behind the clock.
+  const room = fullHeight - kb;
+  const maxH = Math.max(320, Math.min(Math.round(room * 0.9), room - safeTop));
 
   useEffect(() => {
     if (visible) {

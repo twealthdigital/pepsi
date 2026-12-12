@@ -11,13 +11,14 @@ type Props = {
   gap: number;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  onOpen?: (id: string) => void;
 };
 
 /**
  * Product grid that filters smoothly. Cards that stay glide to their new spot,
  * cards that leave fade out, cards that arrive fade in with a small stagger.
  */
-export const AnimatedGrid = memo(function AnimatedGrid({ list, items, width, gap, onAdd, onRemove }: Props) {
+export const AnimatedGrid = memo(function AnimatedGrid({ list, items, width, gap, onAdd, onRemove, onOpen }: Props) {
   return (
     <Animated.View style={[styles.grid, { gap }]}>
       {list.map((d, i) => (
@@ -28,7 +29,7 @@ export const AnimatedGrid = memo(function AnimatedGrid({ list, items, width, gap
           layout={LinearTransition.duration(340)}
           style={{ width }}
         >
-          <ProductCard drink={d} qty={items[d.id] ?? 0} width={width} onAdd={onAdd} onRemove={onRemove} />
+          <ProductCard drink={d} qty={items[d.id] ?? 0} width={width} onAdd={onAdd} onRemove={onRemove} onOpen={onOpen} />
         </Animated.View>
       ))}
     </Animated.View>

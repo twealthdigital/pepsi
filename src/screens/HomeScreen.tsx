@@ -1,10 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../hooks/useSafeTop';
 import { BlurTargetView } from 'expo-blur';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
-import { getBagCount, useBagStore } from '../store/bagStore';
+import { useBagStore } from '../store/bagStore';
 import { COLD_DRINKS, PROMO_CRATES, PROMO_FAMILY, PROMO_SALE, type DrinkCategory, type HeroSlide, type Promo } from '../content/home';
 import { HomeTopBar } from '../components/home/HomeTopBar';
 import { SearchBar } from '../components/home/SearchBar';
@@ -16,6 +18,7 @@ import { MomentsRow } from '../components/home/MomentsRow';
 import { PromoBanner } from '../components/home/PromoBanner';
 import { PromoVideoBanner } from '../components/home/PromoVideoBanner';
 import { BagSheet } from '../components/home/BagSheet';
+import { ProductDetail } from '../components/home/ProductDetail';
 import { CheckoutFlow } from '../components/checkout/CheckoutFlow';
 import { LocationSheet } from '../components/checkout/LocationSheet';
 import { OrdersScreen } from './OrdersScreen';
@@ -27,8 +30,6 @@ import { GlassTabBar, TAB_BAR_GAP, TAB_BAR_HEIGHT, type TabKey } from '../compon
 
 const PAGE_PAD = 20;
 const GRID_GAP = 14;
-const WEB_TOP_FLOOR = 16;
-
 /**
  * Home, Browse and Orders are built. Account is a side panel.
  * The root pads the top safe area so content never sits under the status bar or camera cutout.
@@ -36,12 +37,25 @@ const WEB_TOP_FLOOR = 16;
 export const HomeScreen = memo(function HomeScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const topPad = useSafeTop();
 
   const items = useBagStore((s) => s.items);
   const addItem = useBagStore((s) => s.addItem);
   const removeItem = useBagStore((s) => s.removeItem);
 
-  const [tab, setTab] = useState<TabKey>('home');
+  const [tab, setTabRaw] = useState<TabKey>('home');
+  // Each page eases in (fade plus a short rise) instead of appearing in a snap.
+  const pageIn = useSharedValue(1);
+  const pageStyle = useAnimatedStyle(() => ({ opacity: pageIn.value, transform: [{ translateY: (1 - pageIn.value) * 14 }] }));
+  const setTab = useCallback((t: TabKey) => {
+    setTabRaw((cur) => {
+      if (cur !== t) {
+        pageIn.value = 0;
+        pageIn.value = withTiming(1, { duration: 380, easing: Easing.bezier(0.22, 1, 0.36, 1) });
+      }
+      return t;
+    });
+  }, [pageIn]);
   const [category, setCategory] = useState<DrinkCategory>('All');
   const [query, setQuery] = useState('');
   const [browseIntent, setBrowseIntent] = useState<BrowseIntent | null>(null);
@@ -50,12 +64,21 @@ export const HomeScreen = memo(function HomeScreen() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = useMemo(() => COLD_DRINKS.find((d) => d.id === detailId) ?? null, [detailId]);
+  const addMany = useCallback(
+    (id: string, n: number) => {
+      for (let i = 0; i < n; i += 1) addItem(id);
+    },
+    [addItem],
+  );
 
   // Android needs to know which view sits behind the glass so it can blur it.
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  const bagCount = useMemo(() => getBagCount(items), [items]);
+  // The bubble counts different products, not total quantity.
+  const bagCount = useMemo(() => Object.keys(items).length, [items]);
 
   // The fixed header drops in on scroll down for Home, Browse and Orders, and starts hidden on each page.
   const { progress, onScroll, reset } = useDropHeader();
@@ -74,7 +97,6 @@ export const HomeScreen = memo(function HomeScreen() {
   // Home shows a taste of the catalog. Any filter or search shows everything that matches.
   const list = searching || category !== 'All' ? matches : matches.slice(0, 4);
 
-  const topPad = Math.max(insets.top, Platform.OS === 'web' ? WEB_TOP_FLOOR : 0);
   const bottomRoom = Math.max(insets.bottom, TAB_BAR_GAP) + TAB_BAR_HEIGHT + 28;
 
   const cols = width >= 860 ? 3 : 2;
@@ -94,6 +116,7 @@ export const HomeScreen = memo(function HomeScreen() {
   return (
     <View style={[styles.root, { paddingTop: topPad }]}>
       <BlurTargetView ref={blurTarget} style={styles.flex}>
+        <Animated.View style={[styles.flex, pageStyle]}>
         {tab === 'home' ? (
           <ScrollView
             ref={scrollRef}
@@ -129,7 +152,7 @@ export const HomeScreen = memo(function HomeScreen() {
               ) : (
                 <View style={[styles.grid, { gap: GRID_GAP }]}>
                   {list.map((d) => (
-                    <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={addItem} onRemove={removeItem} />
+                    <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={addItem} onRemove={removeItem} onOpen={setDetailId} />
                   ))}
                 </View>
               )}
@@ -152,7 +175,7 @@ export const HomeScreen = memo(function HomeScreen() {
             </View>
           </ScrollView>
         ) : tab === 'browse' ? (
-          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} intent={browseIntent} onIntentDone={onIntentDone} />
+          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} onOpen={setDetailId} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} intent={browseIntent} onIntentDone={onIntentDone} />
         ) : tab === 'orders' ? (
           <OrdersScreen
             openId={openOrderId}
@@ -164,6 +187,7 @@ export const HomeScreen = memo(function HomeScreen() {
         ) : (
           <View style={styles.flex} />
         )}
+        </Animated.View>
       </BlurTargetView>
 
       {/* Fixed header for Home, Browse and Orders. Slides down on scroll down, tucks away on scroll up. */}
@@ -187,6 +211,16 @@ export const HomeScreen = memo(function HomeScreen() {
         onLocation={() => setLocationOpen(true)}
       />
 
+      <ProductDetail
+        drink={detail}
+        bagCount={bagCount}
+        onClose={() => setDetailId(null)}
+        onBag={() => {
+          setDetailId(null);
+          setBagOpen(true);
+        }}
+        onAdd={addMany}
+      />
       <BagSheet
         visible={bagOpen}
         onClose={() => setBagOpen(false)}

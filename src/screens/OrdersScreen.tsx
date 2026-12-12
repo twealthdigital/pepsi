@@ -8,6 +8,7 @@ import { ORDER_STAGES, formatDate } from '../content/checkout';
 import { stageIndexFor, useOrderStore, type Order } from '../store/orderStore';
 import { Icon } from '../components/ui/Icon';
 import { OrderDetail, paymentNote } from '../components/orders/OrderDetail';
+import { RemoveOrderButton } from '../components/orders/RemoveOrderButton';
 
 type Props = {
   /** Order to open straight away, set when checkout sends the person here to track it. */
@@ -27,6 +28,7 @@ function summary(o: Order): string {
 /** Every order placed through checkout, newest first. Stage follows the clock until a backend sends real status. */
 export const OrdersScreen = memo(function OrdersScreen({ openId, onOpenChange, onStartShopping, bottomRoom, onScroll }: Props) {
   const orders = useOrderStore((s) => s.orders);
+  const removeOrder = useOrderStore((s) => s.removeOrder);
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -91,13 +93,24 @@ export const OrdersScreen = memo(function OrdersScreen({ openId, onOpenChange, o
                     <Text style={styles.sub}>{paymentNote(o)}</Text>
                     <Text style={styles.total}>{formatNaira(o.total)}</Text>
                   </View>
+                  <View style={styles.cardActions}>
+                    <RemoveOrderButton onRemove={() => removeOrder(o.id)} />
+                  </View>
                 </Pressable>
               );
             })
           )}
         </View>
       </ScrollView>
-      <OrderDetail order={open} now={now} onClose={() => onOpenChange(null)} />
+      <OrderDetail
+        order={open}
+        now={now}
+        onClose={() => onOpenChange(null)}
+        onRemove={(id) => {
+          onOpenChange(null);
+          removeOrder(id);
+        }}
+      />
     </View>
   );
 });
@@ -120,6 +133,7 @@ const styles = StyleSheet.create({
   seg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.white },
   segOn: { backgroundColor: colors.blue },
   cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cardActions: { flexDirection: 'row', justifyContent: 'flex-end' },
   total: { fontFamily: fonts.display, fontSize: 16, color: colors.black, fontVariant: ['tabular-nums'] },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 60 },
   emptyCircle: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.ice, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },

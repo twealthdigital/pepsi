@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../../hooks/useSafeTop';
 import Svg, { Defs, LinearGradient, Rect as SvgRect, Stop } from 'react-native-svg';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
@@ -83,6 +84,7 @@ const EdgeFade = memo(function EdgeFade({ edge, height }: { edge: 'top' | 'botto
 export const StoryViewer = memo(function StoryViewer({ moments, startIndex, origin, measure, onIndex, onClosed, onShop }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const safeTop = useSafeTop();
 
   // Final box. On a phone this is the whole screen. On a wide screen it is a centred phone column.
   const fw = Math.min(width, MAX_STORY_W);
@@ -185,7 +187,7 @@ export const StoryViewer = memo(function StoryViewer({ moments, startIndex, orig
   const ui = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (p.value - 0.6) / 0.4)) }));
 
   const m = moments[idx];
-  const topPad = Math.max(insets.top, Platform.OS === 'web' ? 16 : 0) + 10;
+  const topPad = safeTop + 2;
   const bottomPad = Math.max(insets.bottom, 16) + 28;
 
   return (

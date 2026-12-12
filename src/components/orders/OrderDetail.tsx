@@ -7,8 +7,9 @@ import { ETA_LABEL, ORDER_STAGES, PAY_LABEL, formatDate } from '../../content/ch
 import { stageIndexFor, type Order } from '../../store/orderStore';
 import { Icon } from '../ui/Icon';
 import { RaiseSheet } from '../ui/RaiseSheet';
+import { RemoveOrderButton } from './RemoveOrderButton';
 
-type Props = { order: Order | null; now: number; onClose: () => void };
+type Props = { order: Order | null; now: number; onClose: () => void; onRemove: (id: string) => void };
 
 export function paymentNote(o: Order): string {
   if (o.method === 'cash') return 'Pay the rider at the door';
@@ -16,7 +17,7 @@ export function paymentNote(o: Order): string {
 }
 
 /** Bottom sheet with the live stage of one order, what is in it and where it is going. */
-export const OrderDetail = memo(function OrderDetail({ order: openOrder, now, onClose }: Props) {
+export const OrderDetail = memo(function OrderDetail({ order: openOrder, now, onClose, onRemove }: Props) {
   // Keeps the order on screen while the sheet drops away.
   const last = useRef<Order | null>(null);
   if (openOrder) last.current = openOrder;
@@ -100,6 +101,8 @@ export const OrderDetail = memo(function OrderDetail({ order: openOrder, now, on
                   {PAY_LABEL[order.method]} <Text style={styles.sub}>· {paymentNote(order)}</Text>
                 </Text>
               </View>
+
+              <RemoveOrderButton variant="full" onRemove={() => onRemove(order.id)} />
             </ScrollView>
           </View>
       )}

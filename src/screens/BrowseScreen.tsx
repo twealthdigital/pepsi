@@ -20,6 +20,7 @@ type Props = {
   items: Record<string, number>;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  onOpen: (id: string) => void;
   bagCount: number;
   onBag: () => void;
   onScroll: ComponentProps<typeof ScrollView>['onScroll'];
@@ -30,7 +31,7 @@ type Props = {
 };
 
 /** Every Pepsi product, with a working search and category filter. Logo and bag sit on top. */
-export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove, bagCount, onBag, onScroll, bottomRoom, intent, onIntentDone }: Props) {
+export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove, onOpen, bagCount, onBag, onScroll, bottomRoom, intent, onIntentDone }: Props) {
   const { width } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<DrinkCategory>('All');
@@ -92,7 +93,7 @@ export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove,
             </Pressable>
           </View>
         ) : (
-          <AnimatedGrid list={list} items={items} width={cardW} gap={GRID_GAP} onAdd={onAdd} onRemove={onRemove} />
+          <AnimatedGrid list={list} items={items} width={cardW} gap={GRID_GAP} onAdd={onAdd} onRemove={onRemove} onOpen={onOpen} />
         )}
       </View>
     </ScrollView>
