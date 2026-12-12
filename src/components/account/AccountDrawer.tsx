@@ -2,6 +2,7 @@ import { memo, useEffect } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../../hooks/useSafeTop';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
@@ -66,6 +67,7 @@ const Row = memo(function Row({ icon, iconColor = colors.blue, title, sub, last,
  */
 export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, onOrders, onLocation }: Props) {
   const insets = useSafeAreaInsets();
+  const safeTop = useSafeTop();
   const { width } = useWindowDimensions();
   const panelW = Math.min(Math.round(width * SHARE), MAX_W);
 
@@ -124,7 +126,7 @@ export const AccountDrawer = memo(function AccountDrawer({ open, onOpenChange, o
               <Logo size={panelW * 0.9} variant="mono" color={colors.ice} />
             </View>
 
-            <View style={[styles.hero, { paddingTop: Math.max(insets.top, 16) + 16 }]}>
+            <View style={[styles.hero, { paddingTop: safeTop + 8 }]}>
               <View pointerEvents="none" style={styles.fizzBig} />
               <View pointerEvents="none" style={styles.fizzMid} />
               <View pointerEvents="none" style={styles.fizzDot} />

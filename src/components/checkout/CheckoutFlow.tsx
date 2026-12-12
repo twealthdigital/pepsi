@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../../hooks/useSafeTop';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
@@ -42,6 +43,7 @@ const MAX_W = 560;
  */
 export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTrack }: Props) {
   const insets = useSafeAreaInsets();
+  const safeTop = useSafeTop();
   const items = useBagStore((s) => s.items);
   const clearBag = useBagStore((s) => s.clearBag);
   const place = useLocationStore((s) => s.place);
@@ -122,7 +124,7 @@ export const CheckoutFlow = memo(function CheckoutFlow({ visible, onClose, onTra
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={sheet ? closeSheet : onClose}>
-      <View style={[styles.root, { paddingTop: Math.max(insets.top, 12), paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.root, { paddingTop: safeTop, paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View style={styles.col}>
           {step === 'review' && (
             <View style={styles.flex}>

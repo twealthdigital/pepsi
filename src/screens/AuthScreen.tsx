@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutUp, LinearTransition, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../hooks/useSafeTop';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
@@ -42,6 +43,7 @@ const BG = onboardingSlides[onboardingSlides.length - 1].media;
 export const AuthScreen = memo(function AuthScreen() {
   const { kb, fullHeight } = useKeyboardInset();
   const insets = useSafeAreaInsets();
+  const safeTop = useSafeTop();
   const setStage = useAppStore((s) => s.setStage);
   const setHandoff = useAppStore((s) => s.setHandoff);
   const signIn = useAuthStore((s) => s.signIn);
@@ -135,7 +137,7 @@ export const AuthScreen = memo(function AuthScreen() {
         <View pointerEvents="none" style={styles.dim} />
       </View>
 
-      <Animated.View pointerEvents="none" style={[styles.logo, { top: insets.top + 16 }, logoStyle]}>
+      <Animated.View pointerEvents="none" style={[styles.logo, { top: safeTop + 8 }, logoStyle]}>
         <Reveal active delay={AUTH_ENTER_DELAY + 120} distance={-20}>
           <Logo size={56} />
         </Reveal>
@@ -144,7 +146,7 @@ export const AuthScreen = memo(function AuthScreen() {
       <View style={styles.kav} pointerEvents="box-none">
         <Animated.View
           layout={Platform.OS === 'web' ? undefined : LinearTransition.springify().damping(18).stiffness(160)}
-          style={[styles.card, { maxHeight: fullHeight - insets.top - 12 }, cardStyle]}
+          style={[styles.card, { maxHeight: fullHeight - safeTop - 4 }, cardStyle]}
         >
             <View style={styles.stack}>
               <Reveal active delay={AUTH_ENTER_DELAY + 80} distance={20}>

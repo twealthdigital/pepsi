@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../hooks/useSafeTop';
 import { Pressable, Text } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
@@ -36,7 +36,7 @@ const FADE_MS = 320;
 
 export const OnboardingScreen = memo(function OnboardingScreen({ ready, leaving = false, onLeft }: Props) {
   const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const safeTop = useSafeTop();
   const activeIndex = useOnboardingStore((s) => s.index);
   const setIndex = useOnboardingStore((s) => s.setIndex);
   const setStage = useAppStore((s) => s.setStage);
@@ -114,7 +114,7 @@ export const OnboardingScreen = memo(function OnboardingScreen({ ready, leaving 
         ))}
       </Animated.ScrollView>
 
-      <Animated.View style={[styles.header, { top: insets.top + 12 }]} pointerEvents="box-none">
+      <Animated.View style={[styles.header, { top: safeTop + 4 }]} pointerEvents="box-none">
         <Logo size={44} />
         <Animated.View style={skipStyle}>
           <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel="Skip onboarding" style={styles.skip}>

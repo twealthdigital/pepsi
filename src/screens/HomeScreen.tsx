@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../hooks/useSafeTop';
 import { BlurTargetView } from 'expo-blur';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
@@ -27,8 +28,6 @@ import { GlassTabBar, TAB_BAR_GAP, TAB_BAR_HEIGHT, type TabKey } from '../compon
 
 const PAGE_PAD = 20;
 const GRID_GAP = 14;
-const WEB_TOP_FLOOR = 16;
-
 /**
  * Home, Browse and Orders are built. Account is a side panel.
  * The root pads the top safe area so content never sits under the status bar or camera cutout.
@@ -36,6 +35,7 @@ const WEB_TOP_FLOOR = 16;
 export const HomeScreen = memo(function HomeScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const topPad = useSafeTop();
 
   const items = useBagStore((s) => s.items);
   const addItem = useBagStore((s) => s.addItem);
@@ -73,7 +73,6 @@ export const HomeScreen = memo(function HomeScreen() {
   // Home shows a taste of the catalog. Any filter or search shows everything that matches.
   const list = searching || category !== 'All' ? matches : matches.slice(0, 4);
 
-  const topPad = Math.max(insets.top, Platform.OS === 'web' ? WEB_TOP_FLOOR : 0);
   const bottomRoom = Math.max(insets.bottom, TAB_BAR_GAP) + TAB_BAR_HEIGHT + 28;
 
   const cols = width >= 860 ? 3 : 2;

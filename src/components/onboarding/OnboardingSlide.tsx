@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeTop } from '../../hooks/useSafeTop';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { easings } from '../../theme/motion';
@@ -50,6 +51,7 @@ export const OnboardingSlide = memo(function OnboardingSlide({
   onNext,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const safeTop = useSafeTop();
   const hasMedia = data.media.kind !== 'none';
   const zoom = useSharedValue(0);
 
@@ -105,7 +107,7 @@ export const OnboardingSlide = memo(function OnboardingSlide({
       )}
 
       {data.headline && (
-        <View style={[styles.headline, { top: insets.top + Math.min(height * 0.22, 200) }]}>
+        <View style={[styles.headline, { top: safeTop + Math.min(height * 0.22, 200) }]}>
           <KineticHeadline words={data.headline} active={active} width={width} />
         </View>
       )}
