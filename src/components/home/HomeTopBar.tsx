@@ -30,7 +30,7 @@ export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag, onLocation
         <View style={styles.deliverRow}>
           <Pressable accessibilityRole="button" accessibilityLabel="Change delivery location" onPress={onLocation} style={styles.deliverCol}>
             <View style={styles.addressRow}>
-              <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
+              <Icon name="pin" size={16} color={colors.red} strokeWidth={2.2} />
               <Text style={styles.address} numberOfLines={1}>
                 {place.title.split(',')[0]}
               </Text>
@@ -38,7 +38,7 @@ export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag, onLocation
             </View>
           </Pressable>
           <View style={styles.eta}>
-            <Icon name="clock" size={14} color={colors.blue} strokeWidth={2.4} />
+            <Icon name="clock" size={14} color={colors.white} strokeWidth={2.4} />
             <Text style={styles.etaText}>{ETA_LABEL}</Text>
           </View>
         </View>
@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
   deliverLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.slate },
   addressRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   address: { flexShrink: 1, fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.black },
-  eta: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.ice },
-  etaText: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.blue },
+  eta: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12, borderRadius: 16, borderBottomRightRadius: 0, backgroundColor: colors.red },
+  etaText: { fontFamily: fonts.bodyStrong, fontSize: 13, color: colors.white },
 });
