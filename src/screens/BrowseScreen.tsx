@@ -16,6 +16,7 @@ type Props = {
   items: Record<string, number>;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  onOpen: (id: string) => void;
   bagCount: number;
   onBag: () => void;
   onScroll: ComponentProps<typeof ScrollView>['onScroll'];
@@ -23,7 +24,7 @@ type Props = {
 };
 
 /** Every Pepsi product, with a working search and category filter. Logo and bag sit on top. */
-export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove, bagCount, onBag, onScroll, bottomRoom }: Props) {
+export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove, onOpen, bagCount, onBag, onScroll, bottomRoom }: Props) {
   const { width } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<DrinkCategory>('All');
@@ -73,7 +74,7 @@ export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove,
         ) : (
           <View style={[styles.grid, { gap: GRID_GAP }]}>
             {list.map((d) => (
-              <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={onAdd} onRemove={onRemove} />
+              <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={onAdd} onRemove={onRemove} onOpen={onOpen} />
             ))}
           </View>
         )}

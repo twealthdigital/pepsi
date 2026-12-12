@@ -16,29 +16,33 @@ type Props = {
   width: number;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  /** Opens the full product page. */
+  onOpen?: (id: string) => void;
 };
 
-export const ProductCard = memo(function ProductCard({ drink, qty, width, onAdd, onRemove }: Props) {
+export const ProductCard = memo(function ProductCard({ drink, qty, width, onAdd, onRemove, onOpen }: Props) {
   const scale = useSharedValue(1);
   const press = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
     <Animated.View style={[{ width }, press]}>
-      <View style={[styles.media, { height: Math.round(width * 0.98) }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`View ${drink.name}`} onPress={() => onOpen?.(drink.id)} style={[styles.media, { height: Math.round(width * 0.98) }]}>
         {drink.image ? (
           <Image source={drink.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} />
         ) : (
           <MediaPlaceholder tone="light" label="Photo soon" />
         )}
-      </View>
+      </Pressable>
 
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
-          {drink.name}
-        </Text>
-        <Text style={styles.sub} numberOfLines={1}>
-          {drink.size} · {drink.temp}
-        </Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={`View ${drink.name}`} onPress={() => onOpen?.(drink.id)}>
+          <Text style={styles.name} numberOfLines={1}>
+            {drink.name}
+          </Text>
+          <Text style={styles.sub} numberOfLines={1}>
+            {drink.size} · {drink.temp}
+          </Text>
+        </Pressable>
 
         <View style={styles.bottom}>
           <Text style={styles.price}>{formatNaira(drink.price)}</Text>

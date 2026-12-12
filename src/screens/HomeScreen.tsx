@@ -17,6 +17,7 @@ import { MomentsRow } from '../components/home/MomentsRow';
 import { PromoBanner } from '../components/home/PromoBanner';
 import { PromoVideoBanner } from '../components/home/PromoVideoBanner';
 import { BagSheet } from '../components/home/BagSheet';
+import { ProductDetail } from '../components/home/ProductDetail';
 import { CheckoutFlow } from '../components/checkout/CheckoutFlow';
 import { LocationSheet } from '../components/checkout/LocationSheet';
 import { OrdersScreen } from './OrdersScreen';
@@ -49,6 +50,14 @@ export const HomeScreen = memo(function HomeScreen() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = useMemo(() => COLD_DRINKS.find((d) => d.id === detailId) ?? null, [detailId]);
+  const addMany = useCallback(
+    (id: string, n: number) => {
+      for (let i = 0; i < n; i += 1) addItem(id);
+    },
+    [addItem],
+  );
 
   // Android needs to know which view sits behind the glass so it can blur it.
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
@@ -127,7 +136,7 @@ export const HomeScreen = memo(function HomeScreen() {
               ) : (
                 <View style={[styles.grid, { gap: GRID_GAP }]}>
                   {list.map((d) => (
-                    <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={addItem} onRemove={removeItem} />
+                    <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={addItem} onRemove={removeItem} onOpen={setDetailId} />
                   ))}
                 </View>
               )}
@@ -150,7 +159,7 @@ export const HomeScreen = memo(function HomeScreen() {
             </View>
           </ScrollView>
         ) : tab === 'browse' ? (
-          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} />
+          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} onOpen={setDetailId} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} />
         ) : tab === 'orders' ? (
           <OrdersScreen
             openId={openOrderId}
@@ -185,6 +194,16 @@ export const HomeScreen = memo(function HomeScreen() {
         onLocation={() => setLocationOpen(true)}
       />
 
+      <ProductDetail
+        drink={detail}
+        bagCount={bagCount}
+        onClose={() => setDetailId(null)}
+        onBag={() => {
+          setDetailId(null);
+          setBagOpen(true);
+        }}
+        onAdd={addMany}
+      />
       <BagSheet
         visible={bagOpen}
         onClose={() => setBagOpen(false)}
