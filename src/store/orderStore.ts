@@ -22,6 +22,8 @@ export type Order = {
 type OrderState = {
   orders: Order[];
   addOrder: (order: Omit<Order, 'id' | 'code' | 'createdAt'>) => Order;
+  /** Removes one order from the list and from the device. */
+  removeOrder: (id: string) => void;
 };
 
 /** Every order that went through checkout, newest first. Saved on the device. */
@@ -35,6 +37,7 @@ export const useOrderStore = create<OrderState>()(
         set((s) => ({ orders: [order, ...s.orders] }));
         return order;
       },
+      removeOrder: (id) => set((s) => ({ orders: s.orders.filter((o) => o.id !== id) })),
     }),
     { name: 'pepsi-orders', storage: createJSONStorage(() => AsyncStorage) },
   ),
