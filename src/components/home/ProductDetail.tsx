@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
@@ -31,6 +31,8 @@ const LOAD_MS = 900;
 const TICK_MS = 800;
 
 type Phase = 'idle' | 'loading' | 'done';
+const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
+const EASE_IN = Easing.bezier(0.5, 0, 0.75, 0);
 
 /** Full screen product page. The photo runs under the status bar to the very top, the details sit on a white sheet below it. */
 export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onClose, onBag, onAdd }: Props) {
@@ -45,6 +47,8 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
   const [mounted, setMounted] = useState(false);
   const progress = useSharedValue(0);
   const btnW = useSharedValue(BTN_WIDE);
+  // 0 idle, 1 loading, 2 done. Colour and content blend between these so nothing snaps.
+  const ph = useSharedValue(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const clearTimers = () => {
@@ -59,11 +63,12 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
       setQty(1);
       setPhase('idle');
       btnW.value = BTN_WIDE;
+      ph.value = 0;
       setMounted(true);
-      progress.value = withTiming(1, { duration: 340, easing: Easing.out(Easing.cubic) });
+      progress.value = withTiming(1, { duration: 420, easing: EASE_OUT });
     } else {
       clearTimers();
-      progress.value = withTiming(0, { duration: 280, easing: Easing.in(Easing.cubic) }, (finished) => {
+      progress.value = withTiming(0, { duration: 320, easing: EASE_IN }, (finished) => {
         if (finished) scheduleOnRN(setMounted, false);
       });
     }
@@ -73,7 +78,16 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
   useEffect(() => clearTimers, []);
 
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - progress.value) * width }] }));
-  const btnStyle = useAnimatedStyle(() => ({ width: btnW.value }));
+  const btnStyle = useAnimatedStyle(() => ({
+    width: btnW.value,
+    backgroundColor: interpolateColor(ph.value, [0, 1, 2], [colors.black, colors.black, colors.white]),
+  }));
+  const idleStyle = useAnimatedStyle(() => ({ opacity: interpolate(ph.value, [0, 0.6], [1, 0], 'clamp') }));
+  const loadStyle = useAnimatedStyle(() => ({ opacity: interpolate(ph.value, [0.4, 1, 1.4], [0, 1, 0], 'clamp') }));
+  const doneStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(ph.value, [1.4, 2], [0, 1], 'clamp'),
+    transform: [{ scale: interpolate(ph.value, [1.4, 2], [0.6, 1], 'clamp') }],
+  }));
 
   if (!mounted || !shown) return null;
   const item = shown;
@@ -85,17 +99,20 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
     if (phase !== 'idle') return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setPhase('loading');
-    btnW.value = withTiming(BTN_ROUND, { duration: 240, easing: Easing.out(Easing.cubic) });
+    btnW.value = withTiming(BTN_ROUND, { duration: 320, easing: EASE_OUT });
+    ph.value = withTiming(1, { duration: 260, easing: EASE_OUT });
     timers.current.push(
       setTimeout(() => {
         onAdd(item.id, qty);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         setPhase('done');
+        ph.value = withTiming(2, { duration: 320, easing: EASE_OUT });
         timers.current.push(
           setTimeout(() => {
             setPhase('idle');
             setQty(1);
-            btnW.value = withTiming(BTN_WIDE, { duration: 260, easing: Easing.out(Easing.cubic) });
+            btnW.value = withTiming(BTN_WIDE, { duration: 380, easing: EASE_OUT });
+            ph.value = withTiming(0, { duration: 320, easing: EASE_OUT });
           }, TICK_MS),
         );
       }, LOAD_MS),
@@ -191,26 +208,26 @@ export const ProductDetail = memo(function ProductDetail({ drink, bagCount, onCl
               <Text style={styles.totalLabel}>Total</Text>
               <Text style={styles.total}>{formatNaira(total)}</Text>
             </View>
-            <Animated.View style={btnStyle}>
+            <Animated.View style={[styles.addWrap, btnStyle]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Add ${qty} ${item.name} to bag`}
                 accessibilityState={{ busy: phase === 'loading' }}
                 onPress={addToBag}
-                style={({ pressed }) => [styles.addBtn, pressed && phase === 'idle' && styles.pressed]}
+                style={styles.addBtn}
               >
-                {phase === 'loading' ? (
-                  <ActivityIndicator size="small" color={colors.red} />
-                ) : phase === 'done' ? (
-                  <Icon name="check" size={22} color={colors.red} strokeWidth={3} />
-                ) : (
-                  <>
-                    <Icon name="bag" size={18} color={colors.red} strokeWidth={2.4} />
-                    <Text style={styles.addText} numberOfLines={1}>
-                      Add to bag
-                    </Text>
-                  </>
-                )}
+                <Animated.View pointerEvents="none" style={[styles.layer, idleStyle]}>
+                  <Icon name="bag" size={18} color={colors.white} strokeWidth={2.4} />
+                  <Text style={styles.addText} numberOfLines={1}>
+                    Add to bag
+                  </Text>
+                </Animated.View>
+                <Animated.View pointerEvents="none" style={[styles.layer, loadStyle]}>
+                  <ActivityIndicator size="small" color={colors.white} />
+                </Animated.View>
+                <Animated.View pointerEvents="none" style={[styles.layer, doneStyle]}>
+                  <Icon name="check" size={24} color={colors.black} strokeWidth={3} />
+                </Animated.View>
               </Pressable>
             </Animated.View>
           </View>
@@ -304,17 +321,8 @@ const styles = StyleSheet.create({
   },
   totalLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.white },
   total: { fontFamily: fonts.display, fontSize: 24, color: colors.white, fontVariant: ['tabular-nums'] },
-  addBtn: {
-    width: '100%',
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    overflow: 'hidden',
-  },
-  addText: { fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.red },
-  pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
+  addWrap: { height: 50, borderRadius: 25, overflow: 'hidden' },
+  addBtn: { flex: 1 },
+  layer: { ...StyleSheet.absoluteFill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  addText: { fontFamily: fonts.bodyStrong, fontSize: 15, color: colors.white },
 });
