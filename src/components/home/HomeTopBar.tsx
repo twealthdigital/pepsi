@@ -29,11 +29,10 @@ export const HomeTopBar = memo(function HomeTopBar({ bagCount, onBag, onLocation
       {onLocation && (
         <View style={styles.deliverRow}>
           <Pressable accessibilityRole="button" accessibilityLabel="Change delivery location" onPress={onLocation} style={styles.deliverCol}>
-            <Text style={styles.deliverLabel}>Bringing it to</Text>
             <View style={styles.addressRow}>
               <Icon name="pin" size={16} color={colors.blue} strokeWidth={2.2} />
               <Text style={styles.address} numberOfLines={1}>
-                {place.title}
+                {place.title.split(',')[0]}
               </Text>
               <Icon name="chevronDown" size={16} color={colors.black} strokeWidth={2.4} />
             </View>
