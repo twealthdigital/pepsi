@@ -34,7 +34,7 @@ src/
 - Retune the whole intro from `TIMELINE` in `src/content/loading.ts`.
 
 ## Session
-The signed in user is saved on the device (`authStore`, AsyncStorage). Reloading or reopening the app opens straight on home. Only `signOut()` clears it. Only name and email are saved, never the password.
+The signed in user lives in memory only (`authStore`). Every reload or reopen signs out, plays the load screen, then goes on to onboarding and sign in. Nothing about the session is saved on the device, and the old saved copy is cleared on start. Only `signIn()` sets it and `signOut()` clears it.
 
 ## Home shell
 White and Pepsi blue home screen, red only as small touches: logo and bag, delivery row with ETA, search, a hero carousel (video, image and a blank photo slot), category chips, product grid, moments row, crates and family banners. Naira prices via `formatNaira`.

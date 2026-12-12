@@ -21,8 +21,8 @@ export default function App() {
   const { width } = useWindowDimensions();
   const stage = useAppStore((s) => s.stage);
   const setStage = useAppStore((s) => s.setStage);
-  // Every start, reload included, plays the load screen first. A saved session then lands on home,
-  // anyone else goes on to onboarding. Nothing renders until the saved session has been read.
+  // Every start, reload included, plays the load screen first. The session is memory only, so nobody is signed in
+  // at this point and the load screen goes on to onboarding.
   const onLoaded = useCallback(
     () => setStage(useAuthStore.getState().user ? 'home' : 'onboarding'),
     [setStage],
