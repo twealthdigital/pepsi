@@ -19,7 +19,7 @@ import { BagSheet } from '../components/home/BagSheet';
 import { CheckoutFlow } from '../components/checkout/CheckoutFlow';
 import { LocationSheet } from '../components/checkout/LocationSheet';
 import { OrdersScreen } from './OrdersScreen';
-import { BrowseScreen } from './BrowseScreen';
+import { BrowseScreen, type BrowseIntent } from './BrowseScreen';
 import { DropHeader } from '../components/nav/DropHeader';
 import { AccountDrawer } from '../components/account/AccountDrawer';
 import { useDropHeader } from '../hooks/useDropHeader';
@@ -44,6 +44,7 @@ export const HomeScreen = memo(function HomeScreen() {
   const [tab, setTab] = useState<TabKey>('home');
   const [category, setCategory] = useState<DrinkCategory>('All');
   const [query, setQuery] = useState('');
+  const [browseIntent, setBrowseIntent] = useState<BrowseIntent | null>(null);
   const [bagOpen, setBagOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
@@ -80,15 +81,15 @@ export const HomeScreen = memo(function HomeScreen() {
   const contentW = Math.min(width, 1120) - PAGE_PAD * 2;
   const cardW = Math.floor((contentW - GRID_GAP * (cols - 1)) / cols);
 
-  // Filter the grid, then bring the person back up to it.
-  const jumpTo = useCallback((c: DrinkCategory) => {
-    setCategory(c);
-    setQuery('');
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  // Buttons that point at a category open Browse. Browse then filters once it has arrived.
+  const goBrowse = useCallback((c: DrinkCategory) => {
+    setBrowseIntent({ category: c, nonce: Date.now() });
+    setTab('browse');
   }, []);
-  const onHeroCta = useCallback((slide: HeroSlide) => jumpTo(slide.category), [jumpTo]);
-  const onSale = useCallback((c: DrinkCategory) => jumpTo(c), [jumpTo]);
-  const onPromo = useCallback((promo: Promo) => jumpTo(promo.category), [jumpTo]);
+  const onIntentDone = useCallback(() => setBrowseIntent(null), []);
+  const onHeroCta = useCallback((slide: HeroSlide) => goBrowse(slide.category), [goBrowse]);
+  const onSale = useCallback((c: DrinkCategory) => goBrowse(c), [goBrowse]);
+  const onPromo = useCallback((promo: Promo) => goBrowse(promo.category), [goBrowse]);
 
   return (
     <View style={[styles.root, { paddingTop: topPad }]}>
@@ -136,7 +137,7 @@ export const HomeScreen = memo(function HomeScreen() {
               {!searching && (
                 <>
                   <SectionHead title="Vibes on tap" />
-                  <MomentsRow inset={PAGE_PAD} onShop={jumpTo} />
+                  <MomentsRow inset={PAGE_PAD} onShop={goBrowse} />
 
                   <SectionHead title="Six pack sale" />
                   <PromoVideoBanner promo={PROMO_SALE} onPress={onSale} />
@@ -151,12 +152,12 @@ export const HomeScreen = memo(function HomeScreen() {
             </View>
           </ScrollView>
         ) : tab === 'browse' ? (
-          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} />
+          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} intent={browseIntent} onIntentDone={onIntentDone} />
         ) : tab === 'orders' ? (
           <OrdersScreen
             openId={openOrderId}
             onOpenChange={setOpenOrderId}
-            onStartShopping={() => setTab('home')}
+            onStartShopping={() => goBrowse('All')}
             bottomRoom={bottomRoom}
             onScroll={onScroll}
           />

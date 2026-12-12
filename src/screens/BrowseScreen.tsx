@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, type ComponentProps } from 'react';
+import { memo, useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
@@ -7,10 +7,14 @@ import { HomeTopBar } from '../components/home/HomeTopBar';
 import { SearchBar } from '../components/home/SearchBar';
 import { CategoryChips } from '../components/home/CategoryChips';
 import { SectionHead } from '../components/home/SectionHead';
-import { ProductCard } from '../components/home/ProductCard';
+import { AnimatedGrid } from '../components/home/AnimatedGrid';
 
 const PAGE_PAD = 20;
 const GRID_GAP = 14;
+// Lets the page settle before the filter plays, so the person sees it arrive and then filter.
+const ARRIVE_DELAY_MS = 550;
+
+export type BrowseIntent = { category: DrinkCategory; nonce: number };
 
 type Props = {
   items: Record<string, number>;
@@ -20,13 +24,30 @@ type Props = {
   onBag: () => void;
   onScroll: ComponentProps<typeof ScrollView>['onScroll'];
   bottomRoom: number;
+  /** Set when a button on another page sends the person here with a category to show. */
+  intent?: BrowseIntent | null;
+  onIntentDone?: () => void;
 };
 
 /** Every Pepsi product, with a working search and category filter. Logo and bag sit on top. */
-export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove, bagCount, onBag, onScroll, bottomRoom }: Props) {
+export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove, bagCount, onBag, onScroll, bottomRoom, intent, onIntentDone }: Props) {
   const { width } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<DrinkCategory>('All');
+
+  // Opens on All, then filters once the page has arrived.
+  useEffect(() => {
+    if (!intent) return;
+    if (intent.category === 'All') {
+      onIntentDone?.();
+      return;
+    }
+    const t = setTimeout(() => {
+      setCategory(intent.category);
+      onIntentDone?.();
+    }, ARRIVE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [intent, onIntentDone]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,11 +92,7 @@ export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove,
             </Pressable>
           </View>
         ) : (
-          <View style={[styles.grid, { gap: GRID_GAP }]}>
-            {list.map((d) => (
-              <ProductCard key={d.id} drink={d} qty={items[d.id] ?? 0} width={cardW} onAdd={onAdd} onRemove={onRemove} />
-            ))}
-          </View>
+          <AnimatedGrid list={list} items={items} width={cardW} gap={GRID_GAP} onAdd={onAdd} onRemove={onRemove} />
         )}
       </View>
     </ScrollView>
@@ -85,7 +102,6 @@ export const BrowseScreen = memo(function BrowseScreen({ items, onAdd, onRemove,
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   page: { width: '100%', maxWidth: 1120, alignSelf: 'center', paddingHorizontal: PAGE_PAD, paddingTop: 10, gap: 18 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
   empty: { paddingVertical: 28, alignItems: 'center', gap: 8 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.slate },
   link: { fontFamily: fonts.bodyStrong, fontSize: 14, color: colors.blue },
