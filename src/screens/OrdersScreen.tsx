@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ComponentProps } from 'react';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { formatNaira } from '../content/home';
@@ -14,6 +15,7 @@ type Props = {
   onOpenChange: (id: string | null) => void;
   onStartShopping: () => void;
   bottomRoom: number;
+  onScroll: ComponentProps<typeof ScrollView>['onScroll'];
 };
 
 function summary(o: Order): string {
@@ -23,7 +25,7 @@ function summary(o: Order): string {
 }
 
 /** Every order placed through checkout, newest first. Stage follows the clock until a backend sends real status. */
-export const OrdersScreen = memo(function OrdersScreen({ openId, onOpenChange, onStartShopping, bottomRoom }: Props) {
+export const OrdersScreen = memo(function OrdersScreen({ openId, onOpenChange, onStartShopping, bottomRoom, onScroll }: Props) {
   const orders = useOrderStore((s) => s.orders);
   const [now, setNow] = useState(Date.now());
 
@@ -36,7 +38,12 @@ export const OrdersScreen = memo(function OrdersScreen({ openId, onOpenChange, o
 
   return (
     <View style={styles.flex}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: bottomRoom }]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomRoom }]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.page}>
           <Text style={styles.title}>Your orders</Text>
 

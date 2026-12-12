@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
@@ -19,6 +19,9 @@ import { BagSheet } from '../components/home/BagSheet';
 import { CheckoutFlow } from '../components/checkout/CheckoutFlow';
 import { LocationSheet } from '../components/checkout/LocationSheet';
 import { OrdersScreen } from './OrdersScreen';
+import { BrowseScreen } from './BrowseScreen';
+import { DropHeader } from '../components/nav/DropHeader';
+import { useDropHeader } from '../hooks/useDropHeader';
 import { GlassTabBar, TAB_BAR_GAP, TAB_BAR_HEIGHT, type TabKey } from '../components/nav/GlassTabBar';
 
 const PAGE_PAD = 20;
@@ -26,7 +29,7 @@ const GRID_GAP = 14;
 const WEB_TOP_FLOOR = 16;
 
 /**
- * Home and Orders are built. Browse and Account are empty white pages for now.
+ * Home, Browse and Orders are built. Account is an empty white page for now.
  * The root pads the top safe area so content never sits under the status bar or camera cutout.
  */
 export const HomeScreen = memo(function HomeScreen() {
@@ -50,6 +53,10 @@ export const HomeScreen = memo(function HomeScreen() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const bagCount = useMemo(() => getBagCount(items), [items]);
+
+  // The fixed header drops in on scroll down for Home, Browse and Orders, and starts hidden on each page.
+  const { progress, onScroll, reset } = useDropHeader();
+  useEffect(() => reset(), [tab, reset]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -91,6 +98,8 @@ export const HomeScreen = memo(function HomeScreen() {
             contentContainerStyle={{ paddingBottom: bottomRoom }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            onScroll={onScroll}
+            scrollEventThrottle={16}
           >
             <View style={styles.page}>
               <HomeTopBar bagCount={bagCount} onBag={() => setBagOpen(true)} onLocation={() => setLocationOpen(true)} />
@@ -139,12 +148,25 @@ export const HomeScreen = memo(function HomeScreen() {
               )}
             </View>
           </ScrollView>
+        ) : tab === 'browse' ? (
+          <BrowseScreen items={items} onAdd={addItem} onRemove={removeItem} bagCount={bagCount} onBag={() => setBagOpen(true)} onScroll={onScroll} bottomRoom={bottomRoom} />
         ) : tab === 'orders' ? (
-          <OrdersScreen openId={openOrderId} onOpenChange={setOpenOrderId} onStartShopping={() => setTab('home')} bottomRoom={bottomRoom} />
+          <OrdersScreen
+            openId={openOrderId}
+            onOpenChange={setOpenOrderId}
+            onStartShopping={() => setTab('home')}
+            bottomRoom={bottomRoom}
+            onScroll={onScroll}
+          />
         ) : (
           <View style={styles.flex} />
         )}
       </BlurTargetView>
+
+      {/* Fixed header for Home, Browse and Orders. Slides down on scroll down, tucks away on scroll up. */}
+      {(tab === 'home' || tab === 'browse' || tab === 'orders') && (
+        <DropHeader progress={progress} topPad={topPad} bagCount={bagCount} onBag={() => setBagOpen(true)} />
+      )}
 
       {/* Outside the blur target so it never tries to blur itself. */}
       <GlassTabBar active={tab} onChange={setTab} blurTarget={blurTarget} />
